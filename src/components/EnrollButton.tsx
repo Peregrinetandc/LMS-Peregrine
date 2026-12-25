@@ -21,6 +21,7 @@ export default function EnrollButton({
   discountPercent = 0,
   isAuthenticated = true,
   storefrontHref = null,
+  purchaseClosed = false,
 }: {
   courseId: string
   courseTitle?: string
@@ -28,6 +29,8 @@ export default function EnrollButton({
   discountPercent?: number
   isAuthenticated?: boolean
   storefrontHref?: string | null
+  /** The storefront is not selling this course right now: explain it, with no button and no price. */
+  purchaseClosed?: boolean
 }) {
   // courseTitle retained for caller compatibility; checkout page derives its own.
   void courseTitle
@@ -97,6 +100,16 @@ export default function EnrollButton({
     : paid
       ? `Buy for ${formatINR(final)}`
       : 'Enroll now'
+
+  if (paid && storefrontHref && purchaseClosed) {
+    return (
+      <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-center text-sm text-amber-900">
+        <p className="font-semibold">Temporarily unavailable</p>
+        <p>New students cannot join this course right now. Existing learners keep their access.</p>
+        <p lang="ml">ഈ കോഴ്സിലേക്ക് ഇപ്പോൾ പുതിയ അഡ്മിഷൻ ഇല്ല.</p>
+      </div>
+    )
+  }
 
   // Courses sold on the central storefront: purchase there, never through the paused LMS checkout.
   if (paid && storefrontHref) {
