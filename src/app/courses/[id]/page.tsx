@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 import { Award, BookOpen, CalendarDays, Check, IndianRupee, Info, User } from 'lucide-react'
 import EnrollButton from '@/components/EnrollButton'
 import { headers } from 'next/headers'
-import { storefrontCourseOpen, storefrontCourseUrl } from '@/lib/storefront-course-sale'
+import { storefrontCourseUrl, storefrontSale } from '@/lib/storefront-course-sale'
 import CourseManageBar from '@/components/CourseManageBar'
 import ExpandableText from '@/components/ExpandableText'
 import { groupModulesBySection } from '@/lib/course-modules'
@@ -347,8 +347,9 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
 
   const showEnrollButton = !isCourseStaff && !isEnrolled
   const storefrontHref = storefrontCourseUrl(process.env, (await headers()).get('host'), id)
-  const purchaseClosed =
-    showEnrollButton && courseFinalPrice > 0 && storefrontHref !== null && !(await storefrontCourseOpen(storefrontHref))
+  const sale =
+    showEnrollButton && courseFinalPrice > 0 && storefrontHref !== null ? await storefrontSale(storefrontHref) : null
+  const purchaseClosed = sale !== null && !sale.courseOpen
 
   const mobileTitleBlock = (
     <div className="flex flex-col gap-2">
@@ -406,6 +407,8 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
                 <p className="text-sm font-semibold text-emerald-700">Free</p>
               ) : purchaseClosed ? (
                 <p className="text-sm font-semibold text-slate-900">Temporarily unavailable</p>
+              ) : sale?.coursePrice ? (
+                <p className="text-sm font-semibold text-slate-900">{formatINR(sale.coursePrice)}</p>
               ) : (
                 <p className="flex items-baseline gap-2">
                   {courseDiscount > 0 && (
@@ -442,7 +445,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
             discountPercent={courseDiscount}
             isAuthenticated={isAuthenticated}
             storefrontHref={storefrontHref}
-            purchaseClosed={purchaseClosed}
+            sale={sale}
           />
         )}
 
@@ -484,7 +487,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
         completionBadge={hasValidDemo ? undefined : completionChestBadge}
         overview={
           <>
-            {renderOverview({ showEnrollInline: false })}
+            {renderOverview({ showEnrollInline: sale !== null })}
             {canManageCourse && (
               <div className="pt-1">
                 <CourseManageBar courseId={id} isAdmin={isAdmin} />
@@ -502,7 +505,8 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
             discountPercent={courseDiscount}
             isAuthenticated={isAuthenticated}
             storefrontHref={storefrontHref}
-            purchaseClosed={purchaseClosed}
+            sale={sale}
+            compact
           />
           ) : undefined
         }
