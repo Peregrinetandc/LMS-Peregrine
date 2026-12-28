@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Peregrine T&C | LMS",
     short_name: "Peregrine LMS",
     description: "Advanced Learning Management System",
-    start_url: "/",
+    start_url: "/dashboard",
     display: "standalone",
     background_color: "#f8fafc",
     theme_color: "#064E3B",
