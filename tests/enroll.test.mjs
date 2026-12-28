@@ -36,6 +36,13 @@ test('POST /api/bundles/enroll rejects missing or invalid bearer token', async (
   delete process.env.LMS_API_KEY
 })
 
+test('POST /api/bundles/enroll rejects an unreadable access end date before any side effect', async () => {
+  process.env.LMS_ENROLLMENT_SECRET = 'correct_lms_enrollment_secret_key_32b_min'
+  const res = await POST(new Request('http://localhost/api/bundles/enroll', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer correct_lms_enrollment_secret_key_32b_min' },
+    body: JSON.stringify({ order_id: 'O', email: 'a@example.com', course_id: '23c9297a-a4c2-4237-baa7-244646de1662', access_expires_at: 'next year' }) }))
+  assert.equal(res.status, 400); assert.match((await res.json()).error, /access_expires_at/)
+})
+
 test('POST /api/bundles/enroll rejects missing required fields', async () => {
   process.env.LMS_ENROLLMENT_SECRET = 'correct_lms_enrollment_secret_key_32b_min'
 

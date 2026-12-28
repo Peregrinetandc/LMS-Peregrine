@@ -21,6 +21,8 @@ interface EnrollRequestBody {
   email?: string
   name?: string
   course_id?: string
+  /** End of access: one year from the verified payment, the same date the Reader receives. */
+  access_expires_at?: string
 }
 
 async function findUserByEmail(admin: SupabaseClient, email: string) {
@@ -59,7 +61,7 @@ export async function POST(req: Request) {
     )
   }
 
-  const { order_id, email, name, course_id } = body
+  const { order_id, email, name, course_id, access_expires_at } = body
   if (!order_id || typeof order_id !== 'string') {
     return jsonResponse({ success: false, error: 'Missing or invalid order_id.' }, { status: 400 })
   }
@@ -68,6 +70,10 @@ export async function POST(req: Request) {
   }
   if (!course_id || typeof course_id !== 'string') {
     return jsonResponse({ success: false, error: 'Missing or invalid course_id.' }, { status: 400 })
+  }
+
+  if (access_expires_at !== undefined && (typeof access_expires_at !== 'string' || Number.isNaN(Date.parse(access_expires_at)))) {
+    return jsonResponse({ success: false, error: 'Invalid access_expires_at.' }, { status: 400 })
   }
 
   const normalizedEmail = normalizeEmail(email)
@@ -181,6 +187,7 @@ export async function POST(req: Request) {
         p_order_id: order_id,
         p_user_id: userId,
         p_course_id: course.id,
+        ...(access_expires_at ? { p_access_expires_at: access_expires_at } : {}),
       },
     )
 

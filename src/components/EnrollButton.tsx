@@ -101,9 +101,12 @@ export default function EnrollButton({
   // Courses sold on the central storefront: purchase there, never through the paused LMS checkout.
   if (paid && storefrontHref) {
     return (
-      <Button asChild size="lg" className="w-full min-h-11">
-        <a href={storefrontHref}>{label}</a>
-      </Button>
+      <div>
+        <Button asChild size="lg" className="w-full min-h-11">
+          <a href={storefrontHref}>{label}</a>
+        </Button>
+        <p className="mt-2 text-center text-sm text-muted-foreground">Opens our payment page, peregrineacademy.in</p>
+      </div>
     )
   }
 
