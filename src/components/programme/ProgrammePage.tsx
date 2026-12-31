@@ -47,7 +47,7 @@ export async function ProgrammePage({ demoVideoUrl, sections, embedded = false, 
   const price = formatINR(PROGRAMME.packagePrice)
 
   return (
-    <div className={`bg-brand-ivory ${embedded ? '-mx-1 -my-1 sm:-mx-6 sm:-my-8 lg:-mx-8' : ''}`}>
+    <div className={`bg-brand-ivory ${embedded ? '-my-1 mx-[calc(50%-50vw)] sm:-my-8' : ''}`}>
       <section aria-labelledby="programme-title" className="bg-brand-ink text-white">
         <div className={`${WRAP} grid items-center gap-8 py-10 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-14`}>
           <div>
