@@ -37,19 +37,12 @@ export function SiteNavbar({ user }: { user?: SiteNavbarUser }) {
                 Peregrine Academy
               </span>
             </Link>
-            {/* Visitors only: signed-in learners get one navigation, with no shop link. */}
+            {/* Visitors only: signed-in learners get one navigation. */}
             {!user && (
-            <div className="hidden items-center gap-3 border-l border-white/15 pl-4 text-xs font-semibold text-emerald-100/85 md:flex">
-              <a href="https://peregrineacademy.in/" className="transition hover:text-[#e4caa0]">
-                Home
-              </a>
-              <a href="https://arabic.peregrineacademy.in/dashboard" className="transition hover:text-[#e4caa0]">
-                Digital Reader
-              </a>
-              <Link href={homeHref} className="border-b border-[#c5a059] pb-0.5 text-white">
-                Course
-              </Link>
-            </div>
+              <div className="hidden items-center gap-5 border-l border-white/15 pl-4 text-sm font-semibold text-emerald-100/85 md:flex">
+                <Link href="/#curriculum" className="transition hover:text-[#e4caa0]">Curriculum</Link>
+                <Link href="/#price" className="transition hover:text-[#e4caa0]">Price</Link>
+              </div>
             )}
           </div>
 
@@ -63,16 +56,11 @@ export function SiteNavbar({ user }: { user?: SiteNavbarUser }) {
 function PublicActions() {
   return (
     <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-      <Button variant="ghost" size="sm" asChild className="hidden px-2 text-emerald-50 hover:bg-white/10 hover:text-white sm:inline-flex sm:px-3">
-        <Link href="/explore">Explore</Link>
-      </Button>
-      <Button variant="ghost" size="sm" asChild className="px-2 text-emerald-50 hover:bg-white/10 hover:text-white sm:px-3">
+      <Button variant="ghost" size="sm" asChild className="min-h-11 px-3 text-emerald-50 hover:bg-white/10 hover:text-white sm:px-3">
         <Link href="/login">Sign in</Link>
       </Button>
-      <Button size="sm" asChild className="bg-[#e4caa0] px-3 font-bold text-[#022c22] hover:bg-[#c5a059] sm:px-4">
-        <Link href="/signup" aria-label="Get started with Peregrine">
-          Get started
-        </Link>
+      <Button size="sm" asChild className="min-h-11 bg-[#e4caa0] px-4 font-bold text-[#022c22] hover:bg-[#c5a059] sm:px-4">
+        <Link href="/#try">Try free</Link>
       </Button>
     </div>
   )

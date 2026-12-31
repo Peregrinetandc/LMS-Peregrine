@@ -44,14 +44,14 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "1898x910",
         type: "image/png",
         form_factor: "wide",
-        label: "Peregrine LMS dashboard on desktop",
+        label: "Peregrine Academy learner home on desktop",
       },
       {
         src: "/screenshots/mobile.png",
         sizes: "448x800",
         type: "image/png",
         form_factor: "narrow",
-        label: "Peregrine LMS dashboard on mobile",
+        label: "Peregrine Academy learner home on mobile",
       },
     ],
   };

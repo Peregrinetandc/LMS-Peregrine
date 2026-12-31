@@ -1,8 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { SerwistProvider } from "./serwist-provider";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { QueryProvider } from "@/components/providers/QueryProvider";
+
+// Served from this site, so the production build needs no access to a font service.
+const jakarta = localFont({ src: "./fonts/jakarta-latin.woff2", weight: "200 800", variable: "--font-jakarta", display: "swap" });
+const playfair = localFont({ src: "./fonts/playfair-latin.woff2", weight: "400 900", variable: "--font-playfair", display: "swap" });
+const amiri = localFont({ src: "./fonts/amiri-arabic.woff2", weight: "400", variable: "--font-amiri", display: "swap", preload: false });
 
 const APP_NAME = "Peregrine Academy";
 const APP_DEFAULT_TITLE = "Peregrine Academy | Spoken Arabic";
@@ -53,7 +59,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${jakarta.variable} ${playfair.variable} ${amiri.variable}`}>
       <head>
       </head>
       <body>

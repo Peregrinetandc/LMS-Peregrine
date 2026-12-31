@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { FileText, ChevronRight, Flame } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -6,6 +7,7 @@ import type { LearnerSummary, MetricCard } from '../_types'
 import MetricCardGrid from './MetricCardGrid'
 import ContinueLearning from './ContinueLearning'
 import DueAssignmentRow from './DueAssignmentRow'
+import { SPOKEN_ARABIC_COURSE_ID } from '@/lib/learning-package'
 
 const DUE_ASSIGNMENTS_HREF = '/dashboard/due-assignments'
 const STREAK_HREF = '/dashboard/streak'
@@ -13,9 +15,12 @@ const STREAK_HREF = '/dashboard/streak'
 export default function LearnerDashboard({
   name,
   summary,
+  programme,
 }: {
   name: string
   summary: LearnerSummary
+  /** The flagship programme card; it replaces that course's tile. */
+  programme?: ReactNode
 }) {
   const { enrolled_courses, streak: rawStreak, due_assignments } = summary
   const streak = rawStreak ?? 0
@@ -40,7 +45,7 @@ export default function LearnerDashboard({
     },
   ]
 
-  const enrolledCourses = enrolled_courses.map((c) => ({
+  const enrolledCourses = enrolled_courses.filter((c) => !programme || c.id !== SPOKEN_ARABIC_COURSE_ID).map((c) => ({
     id: c.id,
     course_code: c.course_code,
     title: c.title,
@@ -50,13 +55,15 @@ export default function LearnerDashboard({
 
   return (
     <div className="space-y-4 px-2 py-4">
-      <PageHeader title={`Welcome back, ${name}!`} />
+      <PageHeader title={`Welcome back, ${name}`} />
+
+      {programme}
 
       {/* Metric Cards */}
       <MetricCardGrid metrics={metrics} />
 
       {/* Enrolled Courses */}
-      <ContinueLearning enrolledCourses={enrolledCourses} />
+      {(!programme || enrolledCourses.length > 0) && <ContinueLearning enrolledCourses={enrolledCourses} />}
 
       {/* Due Assignments */}
       {dueShown.length > 0 && (

@@ -1,24 +1,59 @@
+import Image from 'next/image'
 import Link from 'next/link'
-import { BookOpen, ExternalLink } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
+import { Progress } from '@/components/ui/progress'
 import { READER_URL } from '@/lib/learning-package'
+import type { ReaderInclusion } from '@/lib/reader-entitlement'
 
-export default function LearningPackageCard({ accessEnds }: { accessEnds: string | null }) {
+type Props = {
+  courseHref: string
+  progress: number
+  completed: number
+  total: number
+  /** The first unfinished lesson that is already open, or null when everything is done. */
+  next: { href: string; label: string } | null
+  accessEnds: string | null
+  reader: ReaderInclusion
+}
+
+/** The learner's programme: continue the course, continue the book. Nothing is sold here. */
+export default function LearningPackageCard({ courseHref, progress, completed, total, next, accessEnds, reader }: Props) {
+  const showReader = reader !== 'not_included'
   return (
-    <section aria-labelledby="learning-package" className="rounded-2xl border border-[#c5a059]/35 bg-white p-5 shadow-sm">
-      <h2 id="learning-package" className="text-[15px] font-bold text-[#022c22]">My Learning Package</h2>
-      <p className="mt-1 text-sm text-slate-600">
-        {accessEnds ? `Your course access runs until ${accessEnds}.` : 'Use your course and the Digital Reader together.'}
-      </p>
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-        <Link href="/dashboard/learning-package" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#064e3b] px-4 text-sm font-semibold text-white transition hover:bg-[#022c22]">
-          See my learning plan
-        </Link>
-        <a href={`${READER_URL}/dashboard`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#c5a059]/50 bg-[#fcfaf7] px-4 text-sm font-semibold text-[#022c22] transition hover:bg-[#f7f4ed]">
-          <BookOpen aria-hidden className="h-4 w-4 text-[#064e3b]" /> Open my book <ExternalLink aria-hidden className="h-3.5 w-3.5" />
-          <span className="sr-only">(opens in a new tab)</span>
-        </a>
+    <section aria-labelledby="my-programme" className={`grid items-start gap-4 ${showReader ? 'lg:grid-cols-[1.5fr_1fr]' : ''}`}>
+      <div className="flex flex-col rounded-2xl bg-brand-ink p-5 text-white sm:p-7">
+        <h2 id="my-programme" className="text-sm font-semibold text-brand-goldlight">Spoken Emirati Arabic</h2>
+        <p className="font-display mt-1 text-2xl font-semibold leading-snug sm:text-3xl">{next ? next.label : 'You have finished every lesson'}</p>
+        <div className="mt-5">
+          <Progress value={progress} aria-label="Course progress" className="h-2 bg-white/20 [&>div]:bg-brand-goldlight" />
+          <p className="mt-2 text-sm text-emerald-50/85">{completed} of {total} lessons done</p>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <Link href={next?.href ?? courseHref} className="inline-flex min-h-12 items-center rounded-lg bg-brand-goldlight px-6 font-semibold text-brand-ink hover:bg-brand-gold">
+            {next ? 'Continue Learning' : 'Review the course'}
+          </Link>
+          <Link href={courseHref} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">All lessons</Link>
+          <Link href="/dashboard/learning-package" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Eight-week plan</Link>
+        </div>
+        {accessEnds && <p className="mt-4 text-sm text-emerald-50/75">Your course access runs until {accessEnds}.</p>}
       </div>
-      <p className="mt-2.5 text-xs text-slate-500">The Digital Reader comes with the Complete Package. It has its own sign-in: use the email from your order.</p>
+
+      {showReader && (
+        <div className="flex gap-4 rounded-2xl border border-brand-gold/40 bg-white p-5">
+          <Image src="/programme/khaliji-front-cover-400.webp" alt="" width={400} height={600} sizes="96px" className="h-auto w-24 shrink-0 self-start rounded" />
+          <div className="flex min-w-0 flex-col">
+            <h2 className="font-display text-xl font-semibold text-brand-ink">Khaliji Arabic Through Stories</h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">
+              {reader === 'included'
+                ? 'The Reader opens at the page where you stopped. Sign in with the email from your order.'
+                : 'If your order included the Reader, sign in there with the email from your order.'}
+            </p>
+            <a href={`${READER_URL}/dashboard`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-lg bg-brand px-5 font-semibold text-white hover:bg-brand-ink">
+              {reader === 'included' ? 'Continue Reading' : 'Open the Reader'} <ExternalLink aria-hidden className="size-4" /><span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

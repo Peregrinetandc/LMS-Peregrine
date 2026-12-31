@@ -2,8 +2,10 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { ChevronLeft } from 'lucide-react'
 import { createClient } from '@/utils/supabase/server'
+import { createAdminClient } from '@/utils/supabase/admin'
+import { loadReaderInclusion } from '@/lib/reader-entitlement'
 import { PageHeader } from '@/components/ui/primitives'
-import { formatAccessEnd, learningPackageEnabled, READER_BUY_URL, READER_URL, ROADMAP, SPOKEN_ARABIC_COURSE_ID, SUPPORT_WHATSAPP_URL } from '@/lib/learning-package'
+import { formatAccessEnd, learningPackageEnabled, READER_URL, ROADMAP, SPOKEN_ARABIC_COURSE_ID, SUPPORT_WHATSAPP_URL } from '@/lib/learning-package'
 
 export const metadata = { title: 'My Learning Package' }
 
@@ -18,6 +20,7 @@ export default async function LearningPackagePage() {
     .eq('learner_id', user.id).eq('course_id', SPOKEN_ARABIC_COURSE_ID).maybeSingle()
   if (!enrolment) redirect('/dashboard')
   const accessEnds = formatAccessEnd(enrolment.access_expires_at)
+  const reader = await loadReaderInclusion(createAdminClient(), user.id, SPOKEN_ARABIC_COURSE_ID)
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 px-2 py-4">
@@ -32,22 +35,21 @@ export default async function LearningPackagePage() {
         </section>
         <section className="rounded-xl border border-slate-200 bg-white p-4">
           <h2 className="font-bold text-slate-900">Digital Reader</h2>
-          <p className="mt-1 text-sm text-slate-600">40 stories with audio. Your order shows how long your access lasts. Sign in with the email from your order.</p>
+          <p className="mt-1 text-sm text-slate-600">{reader === 'not_included' ? 'Your order was for the Course only. If you bought the Reader separately, open it here.' : '40 stories with audio. Your order shows how long your access lasts. Sign in with the email from your order.'}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
             <a href={`${READER_URL}/dashboard`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-800">Open my book</a>
-            <a href={READER_BUY_URL} className="text-sm font-semibold text-blue-600 underline">I only have the course</a>
           </div>
         </section>
       </div>
 
       <section>
         <h2 className="text-lg font-bold text-slate-900">Eight-week plan</h2>
-        <p className="mt-1 text-sm text-slate-600">One module a week: watch the videos, take the quiz, do the assignment, then practise with the story. In a hurry? Do two modules a week and finish in 30 days.</p>
+        <p className="mt-1 text-sm text-slate-600">One module a week: watch the videos, take the quiz, do the assignment, {reader === 'not_included' ? 'then repeat the words aloud.' : 'then practise with the story.'} In a hurry? Do two modules a week and finish in 30 days.</p>
         <ol className="mt-3 space-y-3">
           {ROADMAP.map((week) => (
             <li key={week.module} className="rounded-xl border border-slate-200 bg-white p-4">
               <h3 className="font-semibold text-slate-900">Week {week.module}: {week.topic}</h3>
-              {week.story ? (
+              {reader === 'not_included' ? null : week.story ? (
                 <dl className="mt-2 space-y-1 text-sm text-slate-700">
                   <div><dt className="inline font-semibold">Read: </dt><dd className="inline">Lesson {week.story.lesson}, “{week.story.title}” {week.story.why}</dd></div>
                   <div><dt className="inline font-semibold">Listen and repeat: </dt><dd className="inline"><span lang="ar" dir="rtl" className="text-base">{week.story.listen}</span></dd></div>
@@ -63,8 +65,8 @@ export default async function LearningPackagePage() {
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-        <p>The stories are in Arabic. Key words are explained in English; the stories are not fully translated. If you cannot read Arabic yet, start with the course and the story audio.</p>
-        <p className="mt-2">The AI Tutor is an optional preview inside the Reader. It has a daily limit, may be unavailable, and is not part of your purchase. <a className="font-semibold text-blue-600 underline" href={`${READER_URL}/#ai-tutor`} target="_blank" rel="noopener noreferrer">Practise with AI</a></p>
+        {reader !== 'not_included' && <><p>The stories are in Arabic. Key words are explained in English; the stories are not fully translated. If you cannot read Arabic yet, start with the course and the story audio.</p>
+        <p className="mt-2">The AI Tutor is an optional preview inside the Reader. It has a daily limit, may be unavailable, and is not part of your purchase. <a className="font-semibold text-blue-600 underline" href={`${READER_URL}/#ai-tutor`} target="_blank" rel="noopener noreferrer">Practise with AI</a></p></>}
         <p className="mt-2">Need help? <a className="font-semibold text-blue-600 underline" href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer">WhatsApp +91 70127 56374</a></p>
       </section>
     </div>

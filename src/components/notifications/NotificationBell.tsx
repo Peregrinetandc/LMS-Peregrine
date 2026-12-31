@@ -19,7 +19,7 @@ export default function NotificationBell() {
         <PopoverTrigger
           aria-label="Notifications"
           title="Notifications"
-          className="relative flex items-center rounded-lg px-2 py-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+          className="relative flex items-center rounded-lg px-2 py-1.5 min-h-11 min-w-11 justify-center text-white transition hover:bg-white/10"
         >
           <Bell className="h-4 w-4 shrink-0" />
           {unread > 0 && (

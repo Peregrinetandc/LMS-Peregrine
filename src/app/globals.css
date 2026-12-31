@@ -5,12 +5,13 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --font-app-sans: Arial, Helvetica, sans-serif;
+  --font-app-sans: var(--font-jakarta), Arial, Helvetica, sans-serif;
+  --plyr-color-main: #064e3b;
   --font-app-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --card: oklch(1 0 0);
   --border: oklch(0.922 0 0);
-  --primary: oklch(0.508 0.118 165.612);
-  --primary-hover: #1d4ed8;
+  --primary: #064e3b;
+  --primary-hover: #022c22;
   --muted: oklch(0.97 0 0);
   --input-bg: #ffffff;
   --input-text: #0f172a;
@@ -47,7 +48,31 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* Peregrine Academy palette: emerald, ivory, navy, gold. */
+@theme {
+  --color-brand: #064e3b;
+  --color-brand-ink: #022c22;
+  --color-brand-ivory: #fcfaf7;
+  --color-brand-navy: #0b1a2e;
+  --color-brand-gold: #c5a059;
+  --color-brand-goldlight: #e4caa0;
+  /* The app was written with Tailwind's blue as its action colour. Mapping that scale to emerald rebrands
+     every screen in one place, so no page falls back to the old generic look. */
+  --color-blue-50: #ecfdf5;
+  --color-blue-100: #d1fae5;
+  --color-blue-200: #a7f3d0;
+  --color-blue-300: #6ee7b7;
+  --color-blue-400: #34d399;
+  --color-blue-500: #0b7a5b;
+  --color-blue-600: #065f46;
+  --color-blue-700: #064e3b;
+  --color-blue-800: #053f30;
+  --color-blue-900: #022c22;
+}
+
 @theme inline {
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-arabic: var(--font-amiri), "Geeza Pro", "Noto Naskh Arabic", serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-app-sans);
@@ -109,7 +134,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #c5a059;
   outline-offset: 2px;
 }
 
@@ -212,6 +237,9 @@ input[type="range"] {
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  .font-display {
+    font-variant-numeric: lining-nums;
   }
   body {
     @apply bg-background text-foreground;

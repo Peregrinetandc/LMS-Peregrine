@@ -133,3 +133,10 @@ test('POST /api/bundles/enroll ignores secrets shorter than 32 characters', asyn
     process.env = prev
   }
 })
+
+test('POST /api/bundles/enroll rejects a non-boolean includes_reader before any side effect', async () => {
+  process.env.LMS_ENROLLMENT_SECRET = 'correct_lms_enrollment_secret_key_32b_min'
+  const res = await POST(new Request('http://localhost/api/bundles/enroll', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer correct_lms_enrollment_secret_key_32b_min' },
+    body: JSON.stringify({ order_id: 'O', email: 'a@example.com', course_id: '23c9297a-a4c2-4237-baa7-244646de1662', includes_reader: 'yes' }) }))
+  assert.equal(res.status, 400); assert.match((await res.json()).error, /includes_reader/)
+})

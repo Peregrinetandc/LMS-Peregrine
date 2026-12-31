@@ -55,7 +55,7 @@ export default async function DashboardLayout({
         [
           { href: '/dashboard', label: 'Home', icon: 'dashboard' },
           { href: '/dashboard/notifications', label: 'Notifications', icon: 'notifications' },
-          { href: '/courses', label: isInstructor ? 'All Courses' : 'Course Catalog', icon: 'courses' },
+          ...(isInstructor ? [{ href: '/courses', label: 'All Courses', icon: 'courses' as const }] : []),
           ...(!isInstructor ? [{ href: '/dashboard/my-courses', label: 'My Courses', icon: 'myCourses' as const }] : []),
           ...(isInstructor ? [{ href: '/grading', label: 'Grading', icon: 'grading' as const }] : []),
         ],

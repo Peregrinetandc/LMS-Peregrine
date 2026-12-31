@@ -5,6 +5,7 @@ import { ChevronRight, GraduationCap } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CourseProgressCard, type Course } from "./CourseProgressCard";
+import { SPOKEN_ARABIC_COURSE_ID } from "@/lib/learning-package";
 
 interface ContinueLearningProps {
   enrolledCourses: Course[];
@@ -18,11 +19,11 @@ function EmptyState() {
       </div>
       <p className="text-sm font-semibold text-slate-700 mb-1">No enrolled courses</p>
       <p className="text-xs text-slate-400 mb-4 max-w-[180px]">
-        Browse the catalog to enroll and start learning.
+        See the programme and try a lesson free.
       </p>
-      <Link href="/courses">
+      <Link href={`/courses/${SPOKEN_ARABIC_COURSE_ID}`}>
         <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white text-xs h-8 px-4 rounded-lg">
-          Explore Catalog
+          See the programme
         </Button>
       </Link>
     </div>

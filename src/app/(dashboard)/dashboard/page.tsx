@@ -8,6 +8,11 @@ import InstructorDashboard from './_components/InstructorDashboard'
 import LearnerDashboard from './_components/LearnerDashboard'
 import LearningPackageCard from './_components/LearningPackageCard'
 import { formatAccessEnd, learningPackageEnabled, SPOKEN_ARABIC_COURSE_ID } from '@/lib/learning-package'
+import { getLearnerModuleStatusMap } from '@/lib/learner-module-status'
+import { groupModulesBySection } from '@/lib/course-modules'
+import { lessonLabel } from '@/lib/programme'
+import { loadReaderInclusion } from '@/lib/reader-entitlement'
+import { createAdminClient } from '@/utils/supabase/admin'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -61,17 +66,48 @@ export default async function DashboardPage() {
   }
 
   const summary = rpcData as LearnerSummary
-  const ownsCourse = learningPackageEnabled() && (summary.enrolled_courses ?? []).some((c) => c.id === SPOKEN_ARABIC_COURSE_ID)
-  if (!ownsCourse) return <LearnerDashboard name={name} summary={summary} />
+  const owned = learningPackageEnabled() ? (summary.enrolled_courses ?? []).find((c) => c.id === SPOKEN_ARABIC_COURSE_ID) : undefined
+  if (!owned) return <LearnerDashboard name={name} summary={summary} />
 
-  const { data: enrolment } = await supabase
-    .from('enrollments').select('access_expires_at')
-    .eq('learner_id', user.id).eq('course_id', SPOKEN_ARABIC_COURSE_ID).maybeSingle()
+  const [{ data: enrolment }, { data: modules }, { data: sections }, reader] = await Promise.all([
+    supabase
+      .from('enrollments').select('access_expires_at')
+      .eq('learner_id', user.id).eq('course_id', SPOKEN_ARABIC_COURSE_ID).maybeSingle(),
+    supabase
+      .from('modules').select('id, title, type, available_from, sort_order, week_index, section_id')
+      .eq('course_id', SPOKEN_ARABIC_COURSE_ID).order('sort_order', { ascending: true }),
+    supabase
+      .from('sections').select('id, title, sort_order')
+      .eq('course_id', SPOKEN_ARABIC_COURSE_ID).order('sort_order', { ascending: true }),
+    loadReaderInclusion(createAdminClient(), user.id, SPOKEN_ARABIC_COURSE_ID),
+  ])
   if (!enrolment) return <LearnerDashboard name={name} summary={summary} />
+
+  // The week is the module's position. The stored week_index is 1 for lessons in later modules too.
+  const lessons = groupModulesBySection(modules ?? [], sections ?? []).flatMap((s, i) => s.mods.map((m) => ({ ...m, week: i + 1 })))
+  const status = await getLearnerModuleStatusMap(supabase, SPOKEN_ARABIC_COURSE_ID, user.id, lessons)
+  const now = new Date()
+  // Work waiting for a teacher's mark is done as far as the learner is concerned.
+  const nextLesson = lessons.find((m) => !status[m.id]?.complete && !status[m.id]?.in_grading && !(m.available_from && new Date(m.available_from) > now))
+  const courseHref = `/courses/${SPOKEN_ARABIC_COURSE_ID}`
   return (
-    <>
-      <LearnerDashboard name={name} summary={summary} />
-      <div className="px-2 pb-4"><LearningPackageCard accessEnds={formatAccessEnd(enrolment.access_expires_at)} /></div>
-    </>
+    <LearnerDashboard
+      name={name}
+      summary={summary}
+      programme={
+        <LearningPackageCard
+          courseHref={courseHref}
+          progress={owned.progress}
+          completed={owned.completed_modules}
+          total={owned.total_modules}
+          next={nextLesson ? {
+            href: `${courseHref}/modules/${nextLesson.id}`,
+            label: `Week ${nextLesson.week}: ${lessonLabel(nextLesson.type, nextLesson.title)}`,
+          } : null}
+          accessEnds={formatAccessEnd(enrolment.access_expires_at)}
+          reader={reader}
+        />
+      }
+    />
   )
 }

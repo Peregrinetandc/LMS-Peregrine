@@ -44,7 +44,7 @@ export function LoginForm({
       <Card>
         <CardHeader className="text-center">
           <div className="flex items-center justify-center rounded-md">
-            <Image src="/logo.png" alt="Peregrine LMS Logo" width={45} height={45} />
+            <Image src="/logo.png" alt="Peregrine Academy" width={45} height={45} />
           </div>
           <CardTitle className="text-xl">Sign in to your account</CardTitle>
           <CardDescription>

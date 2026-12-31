@@ -20,7 +20,6 @@ export type SyllabusWeekMod = {
   href: string
   timeLocked: boolean
   lockDateLabel: string | null
-  weekIndex: number | null
   ui: {
     complete: boolean
     overdue: boolean
@@ -55,7 +54,7 @@ export function CourseSyllabusAccordion({ weeks }: Props) {
             )}
           >
             <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="text-sm font-semibold text-foreground">
                 {section.title}
               </h3>
               <Badge variant="secondary" className="shrink-0 text-[10px] font-medium">
@@ -91,11 +90,6 @@ export function CourseSyllabusAccordion({ weeks }: Props) {
                           />
                         </div>
                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:justify-end">
-                          {mod.weekIndex != null && (
-                            <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                              Wk {mod.weekIndex}
-                            </span>
-                          )}
                           {mod.timeLocked && mod.lockDateLabel && (
                             <span className="inline-flex items-center gap-1">
                               <Lock className="size-3 shrink-0" aria-hidden />
@@ -118,11 +112,6 @@ export function CourseSyllabusAccordion({ weeks }: Props) {
                           <span className="flex-1 truncate text-xs text-muted-foreground">{mod.title}</span>
                         </div>
                         <div className="flex shrink-0 flex-wrap items-center gap-2 justify-end">
-                          {mod.weekIndex != null && (
-                            <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                              Wk {mod.weekIndex}
-                            </span>
-                          )}
                           {mod.timeLocked && mod.lockDateLabel && (
                             <span className="text-xs text-muted-foreground">
                               Unlocks at {mod.lockDateLabel}
@@ -147,11 +136,6 @@ export function CourseSyllabusAccordion({ weeks }: Props) {
                         </span>
                       </div>
                       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                        {mod.weekIndex != null && (
-                          <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                            Wk {mod.weekIndex}
-                          </span>
-                        )}
                         {mod.ui.complete && (
                           <span className="shrink-0 text-emerald-600" title="Completed" aria-label="Completed">
                             <CheckCircle className="size-4 shrink-0" aria-hidden />

@@ -23,6 +23,8 @@ interface EnrollRequestBody {
   course_id?: string
   /** End of access: one year from the verified payment, the same date the Reader receives. */
   access_expires_at?: string
+  /** True for a Package, false for the Course alone. Used only to show the Reader on the learner home. */
+  includes_reader?: boolean
 }
 
 async function findUserByEmail(admin: SupabaseClient, email: string) {
@@ -61,7 +63,7 @@ export async function POST(req: Request) {
     )
   }
 
-  const { order_id, email, name, course_id, access_expires_at } = body
+  const { order_id, email, name, course_id, access_expires_at, includes_reader } = body
   if (!order_id || typeof order_id !== 'string') {
     return jsonResponse({ success: false, error: 'Missing or invalid order_id.' }, { status: 400 })
   }
@@ -74,6 +76,10 @@ export async function POST(req: Request) {
 
   if (access_expires_at !== undefined && (typeof access_expires_at !== 'string' || Number.isNaN(Date.parse(access_expires_at)))) {
     return jsonResponse({ success: false, error: 'Invalid access_expires_at.' }, { status: 400 })
+  }
+
+  if (includes_reader !== undefined && typeof includes_reader !== 'boolean') {
+    return jsonResponse({ success: false, error: 'Invalid includes_reader.' }, { status: 400 })
   }
 
   const normalizedEmail = normalizeEmail(email)
@@ -202,6 +208,15 @@ export async function POST(req: Request) {
       enrollment_id: string
       access_expires_at: string | null
       already_granted: boolean
+    }
+
+    // Display hint only. The course is already granted, so a failure here must never fail the delivery.
+    if (includes_reader !== undefined) {
+      const { error: hintError } = await admin
+        .from('storefront_course_access_grants')
+        .update({ includes_reader })
+        .eq('order_id', order_id)
+      if (hintError) console.warn('[bundle-enroll] could not record includes_reader', hintError.code)
     }
 
     return jsonResponse({

@@ -1,5 +1,5 @@
+import type { Metadata } from 'next'
 import { createClient } from '@/utils/supabase/server'
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Award, BookOpen, CalendarDays, Check, IndianRupee, Info, User } from 'lucide-react'
 import EnrollButton from '@/components/EnrollButton'
@@ -13,7 +13,6 @@ import { toRenderableImageUrl } from '@/lib/drive-image'
 import { formatLocalDisplay } from '@/lib/timestamp'
 import { ROLES } from '@/lib/roles'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
@@ -35,7 +34,15 @@ import {
 import { cn } from '@/lib/utils'
 import { unwrapSingle } from '@/lib/catalog-courses'
 import { finalPrice, formatINR } from '@/lib/course-price'
-import { readBundleConfig } from '@/lib/bundles'
+import { DemoLesson } from '@/components/programme/DemoLesson'
+import { ProgrammePage } from '@/components/programme/ProgrammePage'
+import { ROADMAP } from '@/lib/learning-package'
+import { lessonLabel, PROGRAMME } from '@/lib/programme'
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  if ((await params).id !== PROGRAMME.courseId) return {}
+  return { title: { absolute: `${PROGRAMME.name} | Peregrine Academy` }, alternates: { canonical: 'https://learn.peregrineacademy.in/' } }
+}
 
 export default async function CourseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -96,6 +103,11 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
   const modules = modulesResult.data
   const sectionGroups = groupModulesBySection(modules ?? [], sectionsResult.data ?? [])
 
+  // Everyone who has not bought the flagship course sees the one programme page. Learners and staff see the lessons.
+  if (id === PROGRAMME.courseId && !isEnrolled && !isCourseStaff) {
+    return <ProgrammePage embedded signedIn={isAuthenticated} demoVideoUrl={course.demo_video_url ?? null} sections={sectionGroups} />
+  }
+
   const moduleUi = isEnrolled && user
     ? await getLearnerModuleStatusMap(
         supabase,
@@ -140,34 +152,25 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
   const now = new Date()
 
   const instructorName =
-    (course.profiles as { full_name?: string } | null)?.full_name ?? 'Unknown'
+    id === PROGRAMME.courseId
+      ? 'Dr. Muhammed Swalih T'
+      : (course.profiles as { full_name?: string } | null)?.full_name ?? 'Peregrine Academy'
 
   const coursePrice = Number((course as { price?: number | string }).price ?? 0) || 0
   const courseDiscount = Number((course as { discount_percent?: number | string }).discount_percent ?? 0) || 0
   const courseFinalPrice = finalPrice({ price: coursePrice, discount_percent: courseDiscount })
-
-  let bundleCta: { slug: string; title: string; pricePaise: number } | null = null
-  try {
-    const bundleConfig = readBundleConfig()
-    if (bundleConfig.salesEnabled && bundleConfig.readerEnabled && bundleConfig.courseId === id) {
-      bundleCta = {
-        slug: bundleConfig.slug,
-        title: bundleConfig.title,
-        pricePaise: bundleConfig.pricePaise,
-      }
-    }
-  } catch {
-    bundleCta = null
-  }
 
   const departmentName =
     unwrapSingle(
       course.department as { name?: string } | { name?: string }[] | null | undefined,
     )?.name?.trim() ?? null
 
-  const syllabusWeeks: SyllabusWeek[] = sectionGroups.map((section) => ({
+  const isProgramme = id === PROGRAMME.courseId
+  const courseTitle = isProgramme ? 'Spoken Emirati Arabic' : course.title
+
+  const syllabusWeeks: SyllabusWeek[] = sectionGroups.map((section, i) => ({
     id: section.id,
-    title: section.title,
+    title: isProgramme && ROADMAP[i] ? `Week ${i + 1}: ${ROADMAP[i].topic}` : section.title,
     mods: section.mods.map((mod) => {
       const isTimeLocked = !!(mod.available_from && new Date(mod.available_from) > now)
       const learnerBlocked = !isEnrolled || isTimeLocked
@@ -180,13 +183,12 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
 
       return {
         id: mod.id,
-        title: mod.title,
+        title: isProgramme ? lessonLabel(mod.type, mod.title) : mod.title,
         type: mod.type,
         variant,
         href: `/courses/${id}/modules/${mod.id}`,
         timeLocked: isTimeLocked,
         lockDateLabel,
-        weekIndex: mod.week_index ?? null,
         ui: {
           complete: !!ui?.complete,
           overdue: !!ui?.overdue && !ui?.complete,
@@ -242,11 +244,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
 
   const mobileHero = hasValidDemo ? (
     <div className="relative aspect-video w-full overflow-hidden bg-black">
-      <VideoModule
-        contentUrl={demoVideoUrl!}
-        autoplay
-        className="size-full rounded-none"
-      />
+      {isProgramme ? <DemoLesson videoUrl={demoVideoUrl!} /> : <VideoModule contentUrl={demoVideoUrl!} autoplay className="size-full rounded-none" />}
     </div>
   ) : course.thumbnail_url ? (
     <div className="relative aspect-video w-full min-w-0 overflow-hidden bg-muted">
@@ -352,7 +350,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
     <div className="flex flex-col gap-2">
       <div className="flex items-start justify-between gap-2">
         <h1 className="font-heading text-xl font-semibold leading-tight tracking-tight text-foreground sm:text-2xl">
-          {course.title}
+          {courseTitle}
         </h1>
         {hasValidDemo && showCompletionChestBadge ? (
           <div className="shrink-0">{completionChestBadge}</div>
@@ -394,6 +392,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
             </div>
           </div>
 
+          {!isEnrolled && (
           <div className="flex min-h-16 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 sm:col-span-2">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white">
               <IndianRupee className="size-4 text-blue-600" aria-hidden />
@@ -419,6 +418,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
               )}
             </div>
           </div>
+          )}
         </div>
 
         {course.description && (
@@ -439,22 +439,6 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
             isAuthenticated={isAuthenticated}
             storefrontHref={storefrontHref}
           />
-        )}
-
-        {bundleCta && !isCourseStaff && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 sm:p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-              Bundle option
-            </p>
-            <p className="mt-1 text-sm font-semibold text-slate-900">{bundleCta.title}</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600">
-              Get this course plus the digital book for {formatINR(bundleCta.pricePaise / 100)}.
-              Existing course or book purchases reduce the price automatically.
-            </p>
-            <Button asChild className="mt-3 w-full" variant="outline">
-              <Link href={`/bundles/${bundleCta.slug}`}>View bundle and price</Link>
-            </Button>
-          </div>
         )}
 
         {isCourseStaff && (
@@ -508,11 +492,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
           <Card className="gap-0 overflow-hidden p-0 shadow-sm">
             {hasValidDemo ? (
               <div className="relative aspect-video w-full overflow-hidden rounded-t-xl bg-black">
-                <VideoModule
-                  contentUrl={demoVideoUrl!}
-                  autoplay
-                  className="size-full rounded-none"
-                />
+                {isProgramme ? <DemoLesson videoUrl={demoVideoUrl!} /> : <VideoModule contentUrl={demoVideoUrl!} autoplay className="size-full rounded-none" />}
               </div>
             ) : course.thumbnail_url ? (
               <div className="relative aspect-video w-full min-w-0 overflow-hidden rounded-t-xl bg-muted">
@@ -558,7 +538,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
               <div className="flex flex-col gap-3 px-4">
                 <div className="flex items-start justify-between gap-3">
                   <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                    {course.title}
+                    {courseTitle}
                   </h1>
                   {hasValidDemo && showCompletionChestBadge ? (
                     <div className="shrink-0">{completionChestBadge}</div>

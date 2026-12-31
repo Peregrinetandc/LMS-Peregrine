@@ -1,12 +1,16 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
-import { unwrapSingle, type CatalogCourse } from '@/lib/catalog-courses'
 import { SiteNavbar } from '@/components/site/SiteNavbar'
-import { HeroSection } from '@/components/home/HeroSection'
-import { FeaturedCourses } from '@/components/home/FeaturedCourses'
-import { FeaturesSection } from '@/components/home/FeaturesSection'
-import { CtaBanner } from '@/components/home/CtaBanner'
-import { HomeFooter } from '@/components/home/HomeFooter'
+import { ProgrammePage } from '@/components/programme/ProgrammePage'
+import { groupModulesBySection } from '@/lib/course-modules'
+import { PROGRAMME } from '@/lib/programme'
+
+export const metadata: Metadata = {
+  title: { absolute: `${PROGRAMME.name} | Peregrine Academy` },
+  description: 'An 8-week Spoken Emirati Arabic course taught in Malayalam, and a Reader with 40 Gulf Arabic stories. Try a lesson and a story free.',
+  alternates: { canonical: 'https://learn.peregrineacademy.in/' },
+}
 
 export default async function Home() {
   const supabase = await createClient()
@@ -16,41 +20,21 @@ export default async function Home() {
     redirect('/dashboard')
   }
 
-  const { data } = await supabase
-    .from('courses')
-    .select(
-      'id, course_code, title, description, thumbnail_url, enrollment_type, created_at, price, discount_percent, profiles:instructor_id(full_name), department:department_id(id, name, sort_order)',
-    )
-    .eq('status', 'published')
-    .eq('enrollment_type', 'open')
-    .order('created_at', { ascending: false })
-    .limit(6)
-
-  type RawRow = Record<string, unknown>
-  const courses: CatalogCourse[] = ((data as RawRow[] | null) ?? []).map((r) => ({
-    id: r.id as string,
-    course_code: r.course_code as string,
-    title: r.title as string,
-    description: (r.description as string | null) ?? null,
-    thumbnail_url: (r.thumbnail_url as string | null) ?? null,
-    enrollment_type: r.enrollment_type as string,
-    created_at: r.created_at as string,
-    price: Number(r.price ?? 0),
-    discount_percent: Number(r.discount_percent ?? 0),
-    profiles: unwrapSingle(r.profiles as { full_name?: string } | { full_name?: string }[] | null),
-    department: unwrapSingle(r.department as { id: string; name: string; sort_order: number } | { id: string; name: string; sort_order: number }[] | null),
-  }))
+  const [course, modules, sections] = await Promise.all([
+    supabase.from('courses').select('demo_video_url').eq('id', PROGRAMME.courseId).maybeSingle(),
+    supabase.from('modules').select('id, title, type, sort_order, week_index, section_id').eq('course_id', PROGRAMME.courseId).order('sort_order', { ascending: true }),
+    supabase.from('sections').select('id, title, sort_order').eq('course_id', PROGRAMME.courseId).order('sort_order', { ascending: true }),
+  ])
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-brand-ivory">
       <SiteNavbar />
-      <main className="flex-1">
-        <HeroSection />
-        <FeaturedCourses courses={courses} />
-        <FeaturesSection />
-        <CtaBanner />
+      <main>
+        <ProgrammePage
+          demoVideoUrl={course.data?.demo_video_url ?? null}
+          sections={groupModulesBySection(modules.data ?? [], sections.data ?? [])}
+        />
       </main>
-      <HomeFooter />
     </div>
   )
 }
