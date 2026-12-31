@@ -210,7 +210,7 @@ export default function DashboardNavDrawer({
             className="fixed inset-0 z-40 bg-slate-950/35"
           />
 
-          <aside className="fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-full max-w-sm flex-col border-l border-slate-200 bg-white shadow-2xl">
+          <aside className="fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-full max-w-sm flex-col border-l border-slate-200 bg-white pt-[env(safe-area-inset-top,0px)] shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
               <div>
                 <p className="text-sm font-semibold text-slate-800">{name}</p>
@@ -235,7 +235,7 @@ export default function DashboardNavDrawer({
               ))}
             </nav>
 
-            <div className="border-t border-slate-100 p-3 space-y-3">
+            <div className="border-t border-slate-100 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] space-y-3">
               <form action="/auth/signout" method="post">
                 <button
                   type="submit"

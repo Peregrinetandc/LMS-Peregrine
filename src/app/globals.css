@@ -121,6 +121,15 @@ select {
   background-color: var(--input-bg) !important;
 }
 
+/* Prevent iOS Safari auto-zoom on form focus in standalone PWA mode */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
 input::placeholder,
 textarea::placeholder {
   color: #94a3b8;

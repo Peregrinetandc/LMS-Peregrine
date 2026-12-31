@@ -4,10 +4,10 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 
-const APP_NAME = "Peregrine LMS";
-const APP_DEFAULT_TITLE = "Peregrine T&C | LMS";
-const APP_TITLE_TEMPLATE = "%s | Peregrine LMS";
-const APP_DESCRIPTION = "Advanced Learning Management System";
+const APP_NAME = "Peregrine Academy";
+const APP_DEFAULT_TITLE = "Peregrine Academy | Spoken Arabic";
+const APP_TITLE_TEMPLATE = "%s | Peregrine Academy";
+const APP_DESCRIPTION = "Learn spoken Emirati Arabic with structured video lessons, quizzes, and progress tracking.";
 
 export const metadata: Metadata = {
   applicationName: APP_NAME,
@@ -19,12 +19,12 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: APP_DEFAULT_TITLE,
+    title: "Peregrine Academy",
   },
   formatDetection: {
     telephone: false,
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2563eb",
+  themeColor: "#064E3B",
   viewportFit: "cover",
 };
 

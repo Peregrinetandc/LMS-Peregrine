@@ -60,13 +60,13 @@ export default function LearnerDashboard({
 
       {/* Due Assignments */}
       {dueShown.length > 0 && (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div className="bg-white border border-[#c5a059]/30 rounded-2xl shadow-sm overflow-hidden">
           {/* Header */}
-          <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-            <h3 className="font-bold text-slate-500 text-[10px] uppercase tracking-wider">
+          <div className="px-4 py-2.5 border-b border-[#c5a059]/20 flex items-center justify-between bg-[#fcfaf7]">
+            <h3 className="font-bold text-[#064e3b] text-[10px] uppercase tracking-wider">
               Assignments due
             </h3>
-            <span className="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">
+            <span className="text-[10px] font-bold text-[#9a7532] bg-[#f7f4ed] border border-[#c5a059]/30 px-2 py-0.5 rounded-full">
               {dueTotal}
             </span>
           </div>

@@ -12,7 +12,14 @@ type BeforeInstallPromptEvent = Event & {
 type Status = 'checking' | 'ready' | 'installed' | 'dismissed' | 'ios' | 'unsupported'
 
 function isIOS() {
-  return /iphone|ipad|ipod/i.test(navigator.userAgent) && !(window as unknown as { MSStream?: unknown }).MSStream
+  const uaIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+  const iPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
+  return (uaIOS || iPadOS) && !(window as unknown as { MSStream?: unknown }).MSStream
+}
+
+function isStandalone() {
+  const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true
+  return iosStandalone || window.matchMedia('(display-mode: standalone)').matches
 }
 
 function subscribeNoop() {
@@ -22,7 +29,7 @@ function subscribeNoop() {
 // Browser-only facts. Read after hydration (server snapshot is null), so SSR markup is unchanged.
 function getEnvironmentStatus(): Status | null {
   // Already running as installed standalone PWA
-  if (window.matchMedia('(display-mode: standalone)').matches) return 'installed'
+  if (isStandalone()) return 'installed'
   // iOS — beforeinstallprompt never fires
   if (isIOS()) return 'ios'
   return null
@@ -81,11 +88,11 @@ export default function InstallAppCard() {
 
   const descriptions: Record<Status, string> = {
     checking: 'Checking if this device supports app installation…',
-    ready: 'Install Peregrine LMS on your device for quick, offline-ready access.',
-    installed: 'Peregrine LMS is already installed on this device.',
+    ready: 'Install Peregrine Academy on your device for quick, offline-ready access.',
+    installed: 'Peregrine Academy is already installed on this device.',
     dismissed: 'You dismissed the install prompt. Reload the page to try again.',
-    ios: 'To install on iPhone or iPad: open in Safari, tap the Share icon, then tap Add to Home Screen.',
-    unsupported: 'Install is not available on this browser. Try opening the site in Chrome on Android.',
+    ios: 'To add to your iPhone or iPad Home Screen: open in Safari, tap the Share button, then choose Add to Home Screen.',
+    unsupported: 'Install is not available on this browser. Try opening the site in Chrome on Android or Safari on iPhone.',
   }
 
   const notice: Record<string, { color: string; icon: React.ReactNode; text: string } | null> = {
@@ -97,7 +104,7 @@ export default function InstallAppCard() {
     ios: {
       color: 'text-blue-600',
       icon: <Smartphone className="h-3.5 w-3.5 shrink-0 mt-0.5" />,
-      text: 'Apple does not allow Chrome to trigger install on iOS. Use Safari instead.',
+      text: 'On iPhone, Home Screen apps open full-screen directly to your courses. Safari gives the most reliable install experience.',
     },
     unsupported: {
       color: 'text-amber-600',

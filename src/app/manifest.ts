@@ -2,15 +2,23 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Peregrine T&C | LMS",
-    short_name: "Peregrine LMS",
-    description: "Advanced Learning Management System",
+    id: "/dashboard",
+    name: "Peregrine Academy",
+    short_name: "Peregrine",
+    description: "Learn spoken Emirati Arabic with structured video lessons, quizzes, and progress tracking.",
     start_url: "/dashboard",
+    scope: "/",
     display: "standalone",
-    background_color: "#f8fafc",
+    background_color: "#fcfaf7",
     theme_color: "#064E3B",
     orientation: "portrait",
     icons: [
+      {
+        src: "/android-chrome-192x192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
       {
         src: "/android-chrome-192x192.png",
         sizes: "192x192",
@@ -22,6 +30,12 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
+      },
+      {
+        src: "/android-chrome-512x512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
       },
     ],
     screenshots: [
