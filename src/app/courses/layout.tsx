@@ -76,7 +76,7 @@ export default async function CoursesLayout({
       ]
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <SiteNavbar
         user={
           isAuthenticated

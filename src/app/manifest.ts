@@ -2,12 +2,12 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Peregrine T&C | LMS",
-    short_name: "Peregrine LMS",
-    description: "Advanced Learning Management System",
+    name: "Peregrine Academy",
+    short_name: "Peregrine",
+    description: "Sign in to continue your Peregrine Academy course: lessons, quizzes, assignments and progress.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f8fafc",
+    background_color: "#fcfaf7",
     theme_color: "#064E3B",
     orientation: "portrait",
     icons: [
@@ -30,14 +30,14 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "1898x910",
         type: "image/png",
         form_factor: "wide",
-        label: "Peregrine LMS dashboard on desktop",
+        label: "Peregrine Academy dashboard on desktop",
       },
       {
         src: "/screenshots/mobile.png",
         sizes: "448x800",
         type: "image/png",
         form_factor: "narrow",
-        label: "Peregrine LMS dashboard on mobile",
+        label: "Peregrine Academy dashboard on mobile",
       },
     ],
   };

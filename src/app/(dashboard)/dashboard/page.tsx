@@ -5,9 +5,12 @@ import { ErrorAlert } from '@/components/ui/error-alert'
 import type { InstructorSummary, LearnerSummary } from './_types'
 import CoordinatorDashboard from './_components/CoordinatorDashboard'
 import InstructorDashboard from './_components/InstructorDashboard'
-import LearnerDashboard from './_components/LearnerDashboard'
+import LearnerDashboard, { type FocusCourse } from './_components/LearnerDashboard'
+import { groupModulesBySection } from '@/lib/course-modules'
+import { getLearnerModuleStatusMap } from '@/lib/learner-module-status'
+import { buildCourseRoadmap } from '@/lib/learner-roadmap'
 import LearningPackageCard from './_components/LearningPackageCard'
-import { formatAccessEnd, learningPackageEnabled, SPOKEN_ARABIC_COURSE_ID } from '@/lib/learning-package'
+import { formatAccessEnd, learningPackageEnabled, SPOKEN_ARABIC_COURSE_ID, ROADMAP } from '@/lib/learning-package'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -57,21 +60,65 @@ export default async function DashboardPage() {
 
   if (error) {
     console.error('[DashboardPage] learner RPC error:', error.message)
-    return <div className="p-4 text-red-600">Failed to load dashboard. Please refresh.</div>
+    return (
+      <div className="p-4">
+        <ErrorAlert title="Your dashboard did not load">Your progress is saved. Please refresh the page.</ErrorAlert>
+      </div>
+    )
   }
 
   const summary = rpcData as LearnerSummary
-  const ownsCourse = learningPackageEnabled() && (summary.enrolled_courses ?? []).some((c) => c.id === SPOKEN_ARABIC_COURSE_ID)
-  if (!ownsCourse) return <LearnerDashboard name={name} summary={summary} />
+  const focus = await loadFocusCourse(supabase, user.id, summary)
 
-  const { data: enrolment } = await supabase
-    .from('enrollments').select('access_expires_at')
-    .eq('learner_id', user.id).eq('course_id', SPOKEN_ARABIC_COURSE_ID).maybeSingle()
-  if (!enrolment) return <LearnerDashboard name={name} summary={summary} />
+  // Shown to every owner of the course, even when the roadmap could not be loaded.
+  const showPractice = learningPackageEnabled() && (summary.enrolled_courses ?? []).some((c) => c.id === SPOKEN_ARABIC_COURSE_ID)
+  const { data: enrolment } = showPractice
+    ? await supabase
+        .from('enrollments').select('access_expires_at')
+        .eq('learner_id', user.id).eq('course_id', SPOKEN_ARABIC_COURSE_ID).maybeSingle()
+    : { data: null }
+  const week = focus?.id === SPOKEN_ARABIC_COURSE_ID
+    ? ROADMAP.find((w) => w.module === focus.roadmap.next?.stageNumber) ?? null
+    : null
+
   return (
-    <>
-      <LearnerDashboard name={name} summary={summary} />
-      <div className="px-2 pb-4"><LearningPackageCard accessEnds={formatAccessEnd(enrolment.access_expires_at)} /></div>
-    </>
+    <LearnerDashboard
+      name={name}
+      summary={summary}
+      focus={focus}
+      practice={enrolment ? <LearningPackageCard accessEnds={formatAccessEnd(enrolment.access_expires_at)} week={week} /> : null}
+    />
   )
+}
+
+/** Lessons and status of the most recently used course. Any failure returns null and the simpler dashboard is shown. */
+async function loadFocusCourse(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  summary: LearnerSummary,
+): Promise<FocusCourse | null> {
+  const course = summary.enrolled_courses?.[0]
+  if (!course) return null
+  const [modules, sections] = await Promise.all([
+    supabase.from('modules')
+      .select('id, title, type, available_from, sort_order, week_index, section_id')
+      .eq('course_id', course.id).order('sort_order', { ascending: true }),
+    supabase.from('sections').select('id, title, sort_order')
+      .eq('course_id', course.id).order('sort_order', { ascending: true }),
+  ])
+  if (modules.error || sections.error || !modules.data?.length) {
+    if (modules.error || sections.error) console.error('[DashboardPage] roadmap error:', modules.error?.message ?? sections.error?.message)
+    return null
+  }
+  const status = await getLearnerModuleStatusMap(supabase, course.id, userId, modules.data)
+  const roadmap = buildCourseRoadmap(groupModulesBySection(modules.data, sections.data ?? []), status)
+  // The status lookup falls back to "nothing done" on error. Never show that as a learner's real progress.
+  if (roadmap.done === 0 && course.completed_modules > 0) return null
+
+  const isSpokenArabic = course.id === SPOKEN_ARABIC_COURSE_ID && roadmap.stages.length === ROADMAP.length
+  return {
+    id: course.id, title: course.title, roadmap,
+    unit: isSpokenArabic ? 'Week' : 'Part',
+    topics: isSpokenArabic ? Object.fromEntries(ROADMAP.map((w) => [w.module, w.topic])) : {},
+  }
 }

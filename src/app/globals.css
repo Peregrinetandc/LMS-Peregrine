@@ -1,23 +1,32 @@
 @import "tailwindcss";
+/* Self-hosted: nothing is fetched from Google. Arabic and Malayalam files download only on pages that use those scripts. */
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+@import "@fontsource-variable/noto-sans-malayalam/wght.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --font-app-sans: Arial, Helvetica, sans-serif;
+  --font-app-sans: "Plus Jakarta Sans Variable", "IBM Plex Sans Arabic", "Noto Sans Malayalam Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Peregrine Academy palette: the emerald, ivory and gold of peregrineacademy.in, with navy for depth. */
+  --navy: #0f2540;
+  --gold: #e4caa0;
+  --gold-ink: #7a5a1e;
   --font-app-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --card: oklch(1 0 0);
   --border: oklch(0.922 0 0);
-  --primary: oklch(0.508 0.118 165.612);
-  --primary-hover: #1d4ed8;
+  --primary: #064e3b;
+  --primary-hover: #053f30;
   --muted: oklch(0.97 0 0);
   --input-bg: #ffffff;
   --input-text: #0f172a;
   --input-border: #cbd5e1;
   --radius-card: 0.75rem;
   --space-page-y: 1.5rem;
-  --background: oklch(1 0 0);
+  --background: #fcfaf7;
   --foreground: oklch(0.145 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -25,7 +34,7 @@
   --primary-foreground: oklch(0.979 0.021 166.113);
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.46 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -53,6 +62,9 @@
   --font-sans: var(--font-app-sans);
   --font-mono: var(--font-app-mono);
   --font-heading: var(--font-app-sans);
+  --color-navy: var(--navy);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -91,6 +103,22 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* The app was written with Tailwind's blue as its action colour. Re-pointing the scale here turns every
+   existing link, button and focus ring brand emerald without editing each screen. */
+@theme {
+  --color-blue-50: #ecf6f1;
+  --color-blue-100: #d5ebe1;
+  --color-blue-200: #abd8c5;
+  --color-blue-300: #77bda2;
+  --color-blue-400: #419c7c;
+  --color-blue-500: #1b7f60;
+  --color-blue-600: #0a6148;
+  --color-blue-700: #064e3b;
+  --color-blue-800: #053f30;
+  --color-blue-900: #043026;
+  --color-blue-950: #022c22;
+}
+
 body {
   font-family: var(--font-app-sans);
   -webkit-font-smoothing: antialiased;
@@ -109,8 +137,21 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #0a6148;
   outline-offset: 2px;
+}
+
+/* Arabic and Malayalam need more line height than Latin text, or marks are clipped. */
+:lang(ar) { line-height: 1.9; }
+:lang(ml) { line-height: 1.75; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Global input / textarea / select text fix */

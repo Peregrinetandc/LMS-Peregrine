@@ -8,6 +8,7 @@ import { CourseProgressCard, type Course } from "./CourseProgressCard";
 
 interface ContinueLearningProps {
   enrolledCourses: Course[];
+  title?: string;
 }
 
 function EmptyState() {
@@ -16,20 +17,20 @@ function EmptyState() {
       <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center mb-3">
         <GraduationCap className="w-6 h-6 text-slate-400" />
       </div>
-      <p className="text-sm font-semibold text-slate-700 mb-1">No enrolled courses</p>
-      <p className="text-xs text-slate-400 mb-4 max-w-[180px]">
-        Browse the catalog to enroll and start learning.
+      <p className="text-sm font-semibold text-slate-700 mb-1">No course in progress</p>
+      <p className="text-sm text-slate-600 mb-4 max-w-xs">
+        Courses you have finished are in My Courses.
       </p>
-      <Link href="/courses">
-        <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white text-xs h-8 px-4 rounded-lg">
-          Explore Catalog
+      <Link href="/dashboard/my-courses">
+        <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white text-sm h-11 px-5 rounded-lg">
+          Open My Courses
         </Button>
       </Link>
     </div>
   );
 }
 
-export default function ContinueLearning({ enrolledCourses }: ContinueLearningProps) {
+export default function ContinueLearning({ enrolledCourses, title = "Continue learning" }: ContinueLearningProps) {
   // Responsive cap: 3 on mobile, 4 on tablet (md), 3 on desktop (lg).
   // We render at most 4 and CSS-hide the 4th outside the tablet range
   // (SSR-safe, no hydration mismatch / layout shift).
@@ -40,14 +41,13 @@ export default function ContinueLearning({ enrolledCourses }: ContinueLearningPr
       {/* Header */}
       <div className="flex justify-between items-end px-1">
         <div>
-          <h2 className="text-[15px] font-bold text-slate-900 tracking-tight">Continue Learning</h2>
-          <p className="text-[11px] text-slate-500 mt-0.5">Pick up right where you left off</p>
+          <h2 className="text-lg font-bold text-slate-900">{title}</h2>
         </div>
         <Link href="/dashboard/my-courses">
           <Button
             variant="ghost"
             size="sm"
-            className="text-[12px] font-semibold text-blue-600 hover:text-blue-700 hover:bg-blue-50 h-7 px-2 gap-0.5"
+            className="h-11 px-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 hover:text-blue-700 gap-0.5"
           >
             All my courses
             <ChevronRight className="w-3 h-3" />

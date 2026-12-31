@@ -46,7 +46,7 @@ export function GoogleSignInButton({ nextUrl, text = 'Continue with Google', cla
       variant="outline" 
       onClick={handleSignIn} 
       disabled={loading} 
-      className={cn("w-full py-4 relative", className)}
+      className={cn("relative h-11 w-full bg-white md:h-11", className)}
       {...props}
     >
       {loading ? (

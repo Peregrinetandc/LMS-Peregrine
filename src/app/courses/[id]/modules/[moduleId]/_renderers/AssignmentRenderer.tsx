@@ -1,6 +1,7 @@
 import AssignmentUpload from '@/components/AssignmentUpload'
 import ExpandableText from '@/components/ExpandableText'
 import { formatLocalDisplay } from '@/lib/timestamp'
+import { SUPPORT_WHATSAPP_URL } from '@/lib/learning-package'
 import type { LoadedModule } from '../_lib/load-module-page'
 
 export function AssignmentRenderer({ data }: { data: LoadedModule }) {
@@ -9,10 +10,10 @@ export function AssignmentRenderer({ data }: { data: LoadedModule }) {
   if (!assignmentRow) {
     return (
       <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-        <p className="font-semibold">Assignment details not in embedded response</p>
-        <p className="text-xs text-amber-800">
-          Embed-only mode (fallback query disabled). See warning toast — if the row exists in the DB, re-enable the
-          fallback block in <code className="rounded bg-amber-100 px-1">page.tsx</code> or fix the nested select.
+        <p className="font-semibold">We could not load this assignment</p>
+        <p>
+          Refresh the page. If it still does not open,{' '}
+          <a className="font-semibold underline" href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer">message us on WhatsApp</a>.
         </p>
       </div>
     )

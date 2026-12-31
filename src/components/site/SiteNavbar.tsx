@@ -27,13 +27,13 @@ export function SiteNavbar({ user }: { user?: SiteNavbarUser }) {
           <Link href={homeHref} className="flex min-w-0 items-center gap-2 shrink">
             <Image
               src="/logo.png"
-              alt="Peregrine T&C"
+              alt=""
               width={45}
               height={45}
               className="h-9 w-9 shrink-0 rounded-full sm:h-11 sm:w-11"
             />
             <span className="truncate text-sm font-bold text-slate-900 sm:text-lg">
-              Peregrine T&amp;C
+              Peregrine Academy
             </span>
           </Link>
 

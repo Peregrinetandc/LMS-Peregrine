@@ -4,10 +4,10 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 
-const APP_NAME = "Peregrine LMS";
-const APP_DEFAULT_TITLE = "Peregrine T&C | LMS";
-const APP_TITLE_TEMPLATE = "%s | Peregrine LMS";
-const APP_DESCRIPTION = "Advanced Learning Management System";
+const APP_NAME = "Peregrine Academy";
+const APP_DEFAULT_TITLE = "Peregrine Academy | Learning";
+const APP_TITLE_TEMPLATE = "%s | Peregrine Academy";
+const APP_DESCRIPTION = "Sign in to continue your Peregrine Academy course: lessons, quizzes, assignments and progress.";
 
 export const metadata: Metadata = {
   applicationName: APP_NAME,
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2563eb",
+  themeColor: "#064e3b",
   viewportFit: "cover",
 };
 

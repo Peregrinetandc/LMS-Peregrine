@@ -35,10 +35,10 @@ export interface Course {
 
 function ProgressLabel({ progress }: { progress: number }) {
   if (progress === 0)
-    return <span className="text-[10px] text-slate-400 font-medium">Not started</span>;
+    return <span className="text-xs text-slate-600 font-medium">Not started</span>;
   if (progress === 100)
-    return <span className="text-[10px] text-emerald-600 font-semibold">Completed</span>;
-  return <span className="text-[10px] text-blue-600 font-semibold">In Progress</span>;
+    return <span className="text-xs text-emerald-700 font-semibold">Completed</span>;
+  return <span className="text-xs text-blue-600 font-semibold">In Progress</span>;
 }
 
 /**
@@ -101,7 +101,7 @@ export function CourseProgressCard({
                   {course.course_code}
                 </Badge>
 
-                <h3 className="text-[13px] line-clamp-2 font-bold text-slate-800 leading-snug group-hover:text-blue-700 transition-colors duration-200">
+                <h3 className="text-base line-clamp-2 font-bold text-slate-800 leading-snug group-hover:text-blue-700 transition-colors duration-200">
                   {course.title}
                 </h3>
               </div>
@@ -117,12 +117,13 @@ export function CourseProgressCard({
           {/* Progress Section */}
           <div className="mt-8 space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-medium text-slate-500">
+              <span className="text-xs font-medium text-slate-600">
                 {progress}% complete
               </span>
               <ProgressLabel progress={progress} />
             </div>
             <Progress
+              aria-label={`${course.title} progress`}
               value={progress}
               className={cn(
                 "h-1.5 bg-slate-200/50 [&>div]:rounded-full [&>div]:transition-all [&>div]:duration-500",

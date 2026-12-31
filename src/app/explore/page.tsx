@@ -8,7 +8,7 @@ import { CtaBanner } from '@/components/home/CtaBanner'
 const EXPLORE_LIMIT = 60
 
 export const metadata = {
-  title: 'Explore Courses | Peregrine T&C',
+  title: 'Explore Courses',
   description:
     'Browse our published programs across departments. Open a course to see the syllabus, instructor, and what you will learn.',
 }

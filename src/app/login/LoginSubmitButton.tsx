@@ -8,7 +8,7 @@ export default function LoginSubmitButton() {
   const { pending } = useFormStatus()
 
   return (
-    <Button type="submit" disabled={pending} aria-busy={pending} className="w-full py-4">
+    <Button type="submit" disabled={pending} aria-busy={pending} className="h-11 w-full text-base font-semibold md:h-11">
       {pending ? (
         <>
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

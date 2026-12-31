@@ -1,33 +1,25 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 
 export function HeroSection() {
   return (
-    <section className="bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 py-16 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-          Your Learning Journey{' '}
-          <span className="text-emerald-700">Starts Here</span>
+    <section className="bg-primary text-white">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <p lang="ar" dir="rtl" className="w-fit text-3xl font-semibold text-gold sm:text-4xl">يا هلا والله</p>
+        <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight text-balance sm:text-5xl">
+          Your spoken Arabic course is here.
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate-600 sm:text-xl">
-          Access structured courses, track your progress, and learn from expert
-          instructors — all in one place.
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/85">
+          Sign in to watch your lessons, take the quizzes and carry on from where you stopped.
         </p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-          <Link
-            href="/explore"
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-700 bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-          >
-            Browse Courses
-            <ArrowRight className="h-4 w-4" aria-hidden />
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link href="/login" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gold px-7 text-base font-bold text-blue-950 transition hover:brightness-105 focus-visible:outline-white">
+            Sign in to my course
           </Link>
-          <Link
-            href="/signup"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-          >
-            Get started
+          <Link href="/explore" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/40 px-7 text-base font-semibold text-white transition hover:bg-white/10 focus-visible:outline-white">
+            See the course
           </Link>
         </div>
+        <p className="mt-5 text-sm text-white/80">Just paid? Use the email from your order. Your invitation may be in Spam.</p>
       </div>
     </section>
   )

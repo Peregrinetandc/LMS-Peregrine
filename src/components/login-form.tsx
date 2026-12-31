@@ -44,11 +44,11 @@ export function LoginForm({
       <Card>
         <CardHeader className="text-center">
           <div className="flex items-center justify-center rounded-md">
-            <Image src="/logo.png" alt="Peregrine LMS Logo" width={45} height={45} />
+            <Image src="/logo.png" alt="Peregrine Academy" width={45} height={45} />
           </div>
-          <CardTitle className="text-xl">Sign in to your account</CardTitle>
+          <CardTitle className="text-xl">Welcome back</CardTitle>
           <CardDescription>
-            Use your email and password to continue.
+            Sign in with the email you used for your order.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -95,7 +95,7 @@ export function LoginForm({
               </Field>
               <Field>
                 <LoginSubmitButton />
-                <button formAction={requestPasswordReset} formNoValidate className="text-sm underline">
+                <button formAction={requestPasswordReset} formNoValidate className="min-h-11 text-sm underline">
                   Forgot password?
                 </button>
               </Field>
