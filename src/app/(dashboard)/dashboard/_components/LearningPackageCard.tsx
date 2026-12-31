@@ -21,7 +21,7 @@ export default function LearningPackageCard({ accessEnds, week }: { accessEnds: 
       )}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <a href={`${READER_URL}/dashboard`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700">
-          Open my book <ExternalLink aria-hidden className="h-4 w-4" /><span className="sr-only">(opens in a new tab)</span>
+          Continue reading <ExternalLink aria-hidden className="h-4 w-4" /><span className="sr-only">(opens in a new tab)</span>
         </a>
         <Link href="/dashboard/learning-package" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold text-blue-700 hover:bg-blue-50">
           See the full plan <ArrowRight aria-hidden className="h-4 w-4" />

@@ -34,7 +34,7 @@ export default async function LearningPackagePage() {
           <h2 className="font-bold text-slate-900">Digital Reader</h2>
           <p className="mt-1 text-sm text-slate-600">40 stories with audio. Your order shows how long your access lasts. Sign in with the email from your order.</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <a href={`${READER_URL}/dashboard`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-800">Open my book</a>
+            <a href={`${READER_URL}/dashboard`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-800">Continue reading</a>
             <a href={READER_BUY_URL} className="text-sm font-semibold text-blue-600 underline">I only have the course</a>
           </div>
         </section>
