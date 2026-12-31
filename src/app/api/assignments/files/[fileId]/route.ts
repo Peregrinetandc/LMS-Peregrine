@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/utils/supabase/server'
+import { getRequestUser } from '@/utils/supabase/request'
 import { requireAdminApi } from '@/utils/supabase/admin'
 import { deleteFileFromDrive } from '@/utils/google-drive'
 
@@ -11,12 +11,8 @@ export async function DELETE(
 ) {
   const { fileId } = await context.params
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser()
-  if (authError || !user) {
+  const user = await getRequestUser(request)
+  if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
