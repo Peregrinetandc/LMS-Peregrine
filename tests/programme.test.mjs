@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { lessonLabel, PROGRAMME, READER_PARTS, SAMPLE_LESSON, WEEK_OUTCOMES } from '../src/lib/programme.ts'
+import { resolveStorefrontCheckoutUrl } from '../src/lib/deployment-environment.ts'
 import { loadReaderInclusion, readerInclusion } from '../src/lib/reader-entitlement.ts'
 
 const root = new URL('../', import.meta.url)
@@ -55,4 +56,16 @@ test('enrolled learners never see a price on the course page', () => {
   const course = read('src/app/courses/[id]/page.tsx')
   assert.match(course, /\{!isEnrolled && \(\s*<div[^]*?Price/)
   assert.doesNotMatch(course, /bundleCta/)
+})
+test('each buy button opens its own product, whatever the configured address says', () => {
+  const env = { NEXT_PUBLIC_SITE_URL: 'https://learn.peregrineacademy.in', STOREFRONT_CHECKOUT_URL: 'https://www.peregrineacademy.in/?product=course#checkout-terminal' }
+  for (const product of ['bundle', 'course', 'reader']) {
+    assert.equal(new URL(resolveStorefrontCheckoutUrl(env, null, product).url).searchParams.get('product'), product)
+  }
+})
+test('review fixes: installed app identity, honest finished state, separate Reader buyers keep a link', () => {
+  assert.match(read('src/app/manifest.ts'), /id: "\/",/)
+  const card = read('src/app/(dashboard)/dashboard/_components/LearningPackageCard.tsx')
+  assert.match(card, /allDone \? 'You have finished every lesson' : 'No new lesson is open right now'/)
+  assert.match(card, /Bought the Reader separately\?/)
 })

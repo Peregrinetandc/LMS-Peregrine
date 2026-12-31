@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    id: "/dashboard",
+    // Installed copies are identified by the old start address, so this must stay "/".
+    id: "/",
     name: "Peregrine Academy",
     short_name: "Peregrine",
     description: "Learn spoken Emirati Arabic with structured video lessons, quizzes, and progress tracking.",

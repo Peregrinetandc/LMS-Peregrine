@@ -100,6 +100,7 @@ export default async function DashboardPage() {
           progress={owned.progress}
           completed={owned.completed_modules}
           total={owned.total_modules}
+          allDone={lessons.length > 0 && lessons.every((m) => status[m.id]?.complete)}
           next={nextLesson ? {
             href: `${courseHref}/modules/${nextLesson.id}`,
             label: `Week ${nextLesson.week}: ${lessonLabel(nextLesson.type, nextLesson.title)}`,

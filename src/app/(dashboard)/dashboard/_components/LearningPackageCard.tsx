@@ -10,31 +10,37 @@ type Props = {
   progress: number
   completed: number
   total: number
-  /** The first unfinished lesson that is already open, or null when everything is done. */
+  /** Every lesson is complete, including marked assignments. */
+  allDone: boolean
+  /** The first unfinished lesson that is already open. Null can also mean locked, being marked or not loaded. */
   next: { href: string; label: string } | null
   accessEnds: string | null
   reader: ReaderInclusion
 }
 
 /** The learner's programme: continue the course, continue the book. Nothing is sold here. */
-export default function LearningPackageCard({ courseHref, progress, completed, total, next, accessEnds, reader }: Props) {
+export default function LearningPackageCard({ courseHref, progress, completed, total, allDone, next, accessEnds, reader }: Props) {
   const showReader = reader !== 'not_included'
   return (
     <section aria-labelledby="my-programme" className={`grid items-start gap-4 ${showReader ? 'lg:grid-cols-[1.5fr_1fr]' : ''}`}>
       <div className="flex flex-col rounded-2xl bg-brand-ink p-5 text-white sm:p-7">
         <h2 id="my-programme" className="text-sm font-semibold text-brand-goldlight">Spoken Emirati Arabic</h2>
-        <p className="font-display mt-1 text-2xl font-semibold leading-snug sm:text-3xl">{next ? next.label : 'You have finished every lesson'}</p>
+        <p className="font-display mt-1 text-2xl font-semibold leading-snug sm:text-3xl">{next ? next.label : allDone ? 'You have finished every lesson' : 'No new lesson is open right now'}</p>
         <div className="mt-5">
           <Progress value={progress} aria-label="Course progress" className="h-2 bg-white/20 [&>div]:bg-brand-goldlight" />
           <p className="mt-2 text-sm text-emerald-50/85">{completed} of {total} lessons done</p>
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href={next?.href ?? courseHref} className="inline-flex min-h-12 items-center rounded-lg bg-brand-goldlight px-6 font-semibold text-brand-ink hover:bg-brand-gold">
-            {next ? 'Continue Learning' : 'Review the course'}
+            {next ? 'Continue Learning' : allDone ? 'Review the course' : 'See your lessons'}
           </Link>
           <Link href={courseHref} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">All lessons</Link>
           <Link href="/dashboard/learning-package" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Eight-week plan</Link>
         </div>
+        {!showReader && (
+          // The LMS cannot see a Reader bought in a separate order, so that buyer still needs a way in.
+          <p className="mt-4 text-sm text-emerald-50/75">Bought the Reader separately? <a href={`${READER_URL}/dashboard`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4">Open the Reader</a></p>
+        )}
         {accessEnds && <p className="mt-4 text-sm text-emerald-50/75">Your course access runs until {accessEnds}.</p>}
       </div>
 

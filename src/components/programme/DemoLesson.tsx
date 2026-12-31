@@ -2,13 +2,16 @@
 
 import { useState } from 'react'
 import { Play } from 'lucide-react'
-import { extractYouTubeId } from '@/lib/video-url'
+import VideoModule from '@/components/VideoModule'
+import { extractYouTubeId, isValidDemoVideoUrl } from '@/lib/video-url'
 
 /** The course's own free first lesson. YouTube loads only after the visitor presses play. */
 export function DemoLesson({ videoUrl }: { videoUrl: string | null }) {
   const [playing, setPlaying] = useState(false)
   const id = videoUrl ? extractYouTubeId(videoUrl) : null
-  if (!id) return null
+  if (!videoUrl || !isValidDemoVideoUrl(videoUrl)) return null
+  // The course editor also accepts Vimeo.
+  if (!id) return <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black"><VideoModule contentUrl={videoUrl} className="size-full" /></div>
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-brand-ink ring-1 ring-brand-gold/40">
       {playing ? (

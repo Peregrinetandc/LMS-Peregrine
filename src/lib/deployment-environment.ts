@@ -89,7 +89,8 @@ export function resolveStorefrontCheckoutUrl(env: Env, reqHost: string | null, p
   if (environment === 'staging' && targetIsProduction) {
     return { ok: false, error: 'This non-production LMS refuses to send buyers to the production storefront.' }
   }
-  if (!url.searchParams.has('product')) url.searchParams.set('product', product)
+  // Always the product that was clicked, even if the configured address names another one.
+  url.searchParams.set('product', product)
   return { ok: true, url: url.toString() }
 }
 

@@ -7,6 +7,7 @@ import { formatINR } from '@/lib/course-price'
 import { resolveStorefrontCheckoutUrl } from '@/lib/deployment-environment'
 import { ROADMAP, SUPPORT_WHATSAPP_URL } from '@/lib/learning-package'
 import { lessonLabel, PROGRAMME, READER_PARTS, STOREFRONT_ORIGIN, WEEK_OUTCOMES } from '@/lib/programme'
+import { isValidDemoVideoUrl } from '@/lib/video-url'
 import { DemoLesson } from './DemoLesson'
 import { ReaderSample } from './ReaderSample'
 
@@ -43,6 +44,7 @@ export async function ProgrammePage({ demoVideoUrl, sections, embedded = false, 
     const target = resolveStorefrontCheckoutUrl(process.env, host, product)
     return target.ok ? target.url : null
   }
+  const hasDemo = isValidDemoVideoUrl(demoVideoUrl)
   const packageHref = buy('bundle')
   const price = formatINR(PROGRAMME.packagePrice)
 
@@ -78,12 +80,12 @@ export async function ProgrammePage({ demoVideoUrl, sections, embedded = false, 
 
       <section id="try" aria-labelledby="try-title" className="scroll-mt-16 py-12 sm:py-20">
         <div className={WRAP}>
-          <Heading id="try-title" lead="Watch the first lesson and read the first story here. You do not need an account.">Try it before you decide</Heading>
+          <Heading id="try-title" lead={`${hasDemo ? 'Watch the first lesson and read' : 'Read'} the first story here. You do not need an account.`}>Try it before you decide</Heading>
           <div className="mt-8 grid items-start gap-8 lg:grid-cols-2">
-            <div className="lg:sticky lg:top-20">
+            {hasDemo && <div className="lg:sticky lg:top-20">
               <h3 className="mb-3 font-semibold text-brand-ink">From the Course</h3>
               <DemoLesson videoUrl={demoVideoUrl} />
-            </div>
+            </div>}
             <div className="min-w-0">
               <h3 className="mb-3 font-semibold text-brand-ink">From the Reader</h3>
               <ReaderSample />

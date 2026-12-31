@@ -44,12 +44,12 @@ export default async function LearningPackagePage() {
 
       <section>
         <h2 className="text-lg font-bold text-slate-900">Eight-week plan</h2>
-        <p className="mt-1 text-sm text-slate-600">One module a week: watch the videos, take the quiz, do the assignment, {reader === 'not_included' ? 'then repeat the words aloud.' : 'then practise with the story.'} In a hurry? Do two modules a week and finish in 30 days.</p>
+        <p className="mt-1 text-sm text-slate-600">One module a week: watch the videos, take the quiz, do the assignment, {reader === 'not_included' ? 'then repeat the words aloud. If you also have the Reader, practise with the story.' : 'then practise with the story.'} In a hurry? Do two modules a week and finish in 30 days.</p>
         <ol className="mt-3 space-y-3">
           {ROADMAP.map((week) => (
             <li key={week.module} className="rounded-xl border border-slate-200 bg-white p-4">
               <h3 className="font-semibold text-slate-900">Week {week.module}: {week.topic}</h3>
-              {reader === 'not_included' ? null : week.story ? (
+              {week.story ? (
                 <dl className="mt-2 space-y-1 text-sm text-slate-700">
                   <div><dt className="inline font-semibold">Read: </dt><dd className="inline">Lesson {week.story.lesson}, “{week.story.title}” {week.story.why}</dd></div>
                   <div><dt className="inline font-semibold">Listen and repeat: </dt><dd className="inline"><span lang="ar" dir="rtl" className="text-base">{week.story.listen}</span></dd></div>
