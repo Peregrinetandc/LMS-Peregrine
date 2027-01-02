@@ -14,7 +14,7 @@ export default function DueAssignmentRow({
   return (
     <Link
       href={`/courses/${a.course_id}/modules/${a.module_id}`}
-      className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors group"
+      className="flex items-center gap-3 min-h-14 px-5 py-3 hover:bg-slate-50 transition-colors group"
     >
       <div className="h-8 w-8 rounded-md bg-slate-50 flex items-center justify-center shrink-0 group-hover:bg-amber-50 transition-colors">
         <FileText className="w-4 h-4 text-slate-400 group-hover:text-amber-600 transition-colors" />
@@ -27,7 +27,7 @@ export default function DueAssignmentRow({
               {a.module_title}
             </p>
             {showCourseTitle ? (
-              <p className="text-[11px] text-slate-400 truncate -mt-0.5">
+              <p className="text-xs text-slate-600 truncate">
                 {a.course_title}
               </p>
             ) : null}
@@ -35,7 +35,7 @@ export default function DueAssignmentRow({
 
           <div className="flex items-center gap-1 mt-1 sm:mt-0">
             <Clock className="w-3 h-3 text-amber-500/70" />
-            <span className="text-[11px] font-medium text-amber-600/90 whitespace-nowrap">
+            <span className="text-xs font-medium text-amber-800 whitespace-nowrap">
               {formatLocalDisplay(a.deadline_at, true)}
             </span>
           </div>

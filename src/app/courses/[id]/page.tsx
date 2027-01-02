@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { createClient } from '@/utils/supabase/server'
+import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Award, BookOpen, CalendarDays, Check, IndianRupee, Info, User } from 'lucide-react'
 import EnrollButton from '@/components/EnrollButton'
@@ -14,6 +15,7 @@ import { formatLocalDisplay } from '@/lib/timestamp'
 import { ROLES } from '@/lib/roles'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -199,6 +201,12 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
     }),
   }))
 
+  // Learners land on the week they are studying, not always on week one.
+  const nextLesson = isEnrolled
+    ? syllabusWeeks.flatMap((w) => w.mods.map((mod) => ({ weekId: w.id, mod })))
+        .find(({ mod }) => mod.variant === 'open' && !mod.ui.complete && !mod.ui.in_grading) ?? null
+    : null
+
   const syllabusBody =
     sectionGroups.length === 0 ? (
       <div className="p-4">
@@ -213,7 +221,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
         </Empty>
       </div>
     ) : (
-      <CourseSyllabusAccordion weeks={syllabusWeeks} />
+      <CourseSyllabusAccordion weeks={syllabusWeeks} openId={nextLesson?.weekId} />
     )
 
   const renderCourseCodeThumbnailBadge = (surface: 'photo' | 'panel' = 'photo') => (
@@ -270,7 +278,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
   const completionChestBadge = showCompletionChestBadge ? (
     <div
       role="status"
-      aria-label="Internship completed"
+      aria-label="Course completed"
       className="inline-flex flex-col items-center gap-0.5 rounded-md border-[2.5px] border-emerald-800 bg-linear-to-b from-white via-white to-emerald-50 px-3 py-2 text-center shadow-[0_3px_12px_rgba(6,95,70,0.22)] ring-2 ring-white"
     >
       <div className="flex items-center gap-1.5">
@@ -337,8 +345,13 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
             <span className="font-semibold text-foreground">{completedModules}</span>/{totalModules} lessons
           </span>
         </div>
-        <Progress value={completionPct} className="h-2" />
-        <p className="text-[11px] text-muted-foreground">{completionPct}% complete</p>
+        <Progress value={completionPct} aria-label="Course progress" className="h-2" />
+        <p className="text-xs text-muted-foreground">{completionPct}% complete</p>
+        {nextLesson && (
+          <Button asChild className="mt-1 h-11 w-full text-sm md:h-11 sm:w-fit sm:px-5">
+            <Link href={nextLesson.mod.href}><span className="truncate">{completedModules === 0 ? 'Start' : 'Continue'}: {nextLesson.mod.title}</span></Link>
+          </Button>
+        )}
       </div>
     ) : null
   }

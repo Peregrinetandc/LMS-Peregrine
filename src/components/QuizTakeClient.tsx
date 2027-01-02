@@ -284,7 +284,7 @@ useEffect(() => {
           <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="space-y-2">
               <h2 className={`text-2xl font-bold ${result.passed ? 'text-emerald-900' : 'text-amber-900'}`}>
-                {result.passed ? 'Congratulations! You Passed' : 'Keep Practicing!'}
+                {result.passed ? 'You passed' : 'Not passed yet'}
               </h2>
               <p className="text-slate-600 max-w-md text-sm sm:text-base">
                 {submittedNow 
@@ -327,7 +327,7 @@ useEffect(() => {
                   Try Again
                 </button>
               ) : (
-                <p className="text-xs font-bold text-slate-400 uppercase">Retest Disabled</p>
+                <p className="text-xs font-bold text-slate-400 uppercase">One attempt only</p>
               )}
             </div>
           </div>
@@ -459,7 +459,7 @@ useEffect(() => {
               setRemainingSec(0)
             }
           }}
-          className="inline-flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cyan-700"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
         >
           Start Quiz
         </button>
@@ -494,7 +494,7 @@ useEffect(() => {
 
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full border border-slate-200 bg-white">
             <div
-              className="h-full rounded-full bg-cyan-600 transition-[width] duration-300 ease-in-out"
+              className="h-full rounded-full bg-blue-600 transition-[width] duration-300 ease-in-out"
               style={{ width: `${questions.length ? Math.round((answeredCount / questions.length) * 100) : 0}%` }}
               aria-hidden
             />
@@ -566,7 +566,7 @@ useEffect(() => {
           type="button"
           onClick={requestSubmit}
           disabled={submitting || timeExpired}
-          className="inline-flex items-center gap-2 bg-cyan-600 hover:bg-cyan-700 disabled:opacity-50 text-white font-semibold py-2.5 px-6 rounded-lg transition"
+          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold py-2.5 px-6 rounded-lg transition"
         >
           {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
           Submit quiz
@@ -582,7 +582,7 @@ useEffect(() => {
             type="button"
             onClick={requestSubmit}
             disabled={submitting || timeExpired}
-            className="inline-flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-cyan-700 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Submit

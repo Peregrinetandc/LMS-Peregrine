@@ -26,7 +26,7 @@
   --primary-foreground: oklch(0.979 0.021 166.113);
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.46 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -68,6 +68,19 @@
   --color-blue-700: #064e3b;
   --color-blue-800: #053f30;
   --color-blue-900: #022c22;
+}
+
+/* Arabic and Malayalam need more line height than Latin text, or marks are clipped. */
+:lang(ar) { line-height: 1.9; }
+:lang(ml) { line-height: 1.75; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @theme inline {

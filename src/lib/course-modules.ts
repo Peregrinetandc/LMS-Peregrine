@@ -1,3 +1,5 @@
+import { cleanSectionTitle } from './section-title'
+
 /** Group course modules for syllabus UI: Week 1, Week 2, … ordered by week_index then sort_order. */
 
 export type ModuleWithSchedule = {
@@ -61,7 +63,7 @@ export function groupModulesBySection<T extends ModuleWithSection>(
 
   const groups: SyllabusGroup<T>[] = orderedSections.map((sec) => ({
     id: sec.id,
-    title: sec.title,
+    title: cleanSectionTitle(sec.title),
     mods: sortMods(byId.get(sec.id)!),
   }))
 

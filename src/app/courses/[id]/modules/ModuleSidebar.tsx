@@ -289,7 +289,7 @@ export default function ModuleSidebar({
                             )}{
                               (ui?.in_grading && !ui.complete) && (
                                 <span
-                                  className="shrink-0 text-xs font-medium text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded"
+                                  className="shrink-0 text-xs font-medium text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded"
                                   title="In grading"
                                 >
                                   In grading

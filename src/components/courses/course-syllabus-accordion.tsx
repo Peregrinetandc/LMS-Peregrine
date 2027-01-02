@@ -34,10 +34,10 @@ export type SyllabusWeek = {
   mods: SyllabusWeekMod[]
 }
 
-type Props = { weeks: SyllabusWeek[] }
+type Props = { weeks: SyllabusWeek[]; /** Section to open first; defaults to the first one. */ openId?: string }
 
-export function CourseSyllabusAccordion({ weeks }: Props) {
-  const defaultOpen = weeks.length > 0 ? [weeks[0].id] : []
+export function CourseSyllabusAccordion({ weeks, openId }: Props) {
+  const defaultOpen = weeks.length > 0 ? [openId ?? weeks[0].id] : []
 
   return (
     <Accordion

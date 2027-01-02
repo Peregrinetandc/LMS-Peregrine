@@ -16,11 +16,14 @@ export default function LearnerDashboard({
   name,
   summary,
   programme,
+  path,
 }: {
   name: string
   summary: LearnerSummary
   /** The flagship programme card; it replaces that course's tile. */
   programme?: ReactNode
+  /** The week-by-week route through that course. */
+  path?: ReactNode
 }) {
   const { enrolled_courses, streak: rawStreak, due_assignments } = summary
   const streak = rawStreak ?? 0
@@ -58,6 +61,7 @@ export default function LearnerDashboard({
       <PageHeader title={`Welcome back, ${name}`} />
 
       {programme}
+      {path}
 
       {/* Metric Cards */}
       <MetricCardGrid metrics={metrics} />

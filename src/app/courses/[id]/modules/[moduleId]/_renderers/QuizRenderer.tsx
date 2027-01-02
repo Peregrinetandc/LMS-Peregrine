@@ -23,11 +23,11 @@ export function QuizRenderer({ data }: { data: LoadedModule }) {
         <h2 className="text-base sm:text-lg font-bold text-slate-900">{title}</h2>
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <span className="rounded-full bg-cyan-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-cyan-700 sm:px-3 sm:py-1 sm:text-xs">
-            MCQ Exam
+            Quiz
           </span>
           {!quizSettings.quiz_allow_retest && (
             <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-800 sm:px-3 sm:py-1 sm:text-xs">
-              Retest disabled
+              One attempt
             </span>
           )}
         </div>

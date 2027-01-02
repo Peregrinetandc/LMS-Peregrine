@@ -4,6 +4,7 @@ import { ExternalLink } from 'lucide-react'
 import { Progress } from '@/components/ui/progress'
 import { READER_URL } from '@/lib/learning-package'
 import type { ReaderInclusion } from '@/lib/reader-entitlement'
+import type { Tally } from '@/lib/learner-roadmap'
 
 type Props = {
   courseHref: string
@@ -16,19 +17,34 @@ type Props = {
   next: { href: string; label: string } | null
   accessEnds: string | null
   reader: ReaderInclusion
+  /** False when lesson status could not be read; the card then makes no claim about what is next. */
+  statusKnown?: boolean
+  tallies?: [string, Tally][]
+  /** Assignments handed in and waiting for a mark. */
+  inGrading?: number
+  /** The Reader lesson that matches this week. */
+  story?: { lesson: number; title: string } | null
 }
 
 /** The learner's programme: continue the course, continue the book. Nothing is sold here. */
-export default function LearningPackageCard({ courseHref, progress, completed, total, allDone, next, accessEnds, reader }: Props) {
+export default function LearningPackageCard({ courseHref, progress, completed, total, allDone, next, accessEnds, reader, statusKnown = true, tallies = [], inGrading = 0, story = null }: Props) {
   const showReader = reader !== 'not_included'
   return (
     <section aria-labelledby="my-programme" className={`grid items-start gap-4 ${showReader ? 'lg:grid-cols-[1.5fr_1fr]' : ''}`}>
       <div className="flex flex-col rounded-2xl bg-brand-ink p-5 text-white sm:p-7">
         <h2 id="my-programme" className="text-sm font-semibold text-brand-goldlight">Spoken Emirati Arabic</h2>
-        <p className="font-display mt-1 text-2xl font-semibold leading-snug sm:text-3xl">{next ? next.label : allDone ? 'You have finished every lesson' : 'No new lesson is open right now'}</p>
+        <p className="font-display mt-1 text-2xl font-semibold leading-snug sm:text-3xl">{next ? next.label : !statusKnown ? 'Your lessons are ready' : allDone ? 'You have finished every lesson' : 'No new lesson is open right now'}</p>
         <div className="mt-5">
           <Progress value={progress} aria-label="Course progress" className="h-2 bg-white/20 [&>div]:bg-brand-goldlight" />
           <p className="mt-2 text-sm text-emerald-50/85">{completed} of {total} lessons done</p>
+          {tallies.length > 0 && (
+            <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+              {tallies.map(([label, t]) => (
+                <div key={label} className="flex gap-1.5"><dt className="text-emerald-50/85">{label}</dt><dd className="font-semibold tabular-nums">{t.done}/{t.total}</dd></div>
+              ))}
+            </dl>
+          )}
+          {inGrading > 0 && <p className="mt-2 text-sm text-emerald-50/85">{inGrading === 1 ? '1 assignment is' : `${inGrading} assignments are`} waiting for your instructor.</p>}
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href={next?.href ?? courseHref} className="inline-flex min-h-12 items-center rounded-lg bg-brand-goldlight px-6 font-semibold text-brand-ink hover:bg-brand-gold">
@@ -54,6 +70,7 @@ export default function LearningPackageCard({ courseHref, progress, completed, t
                 ? 'The Reader opens at the page where you stopped. Sign in with the email from your order.'
                 : 'If your order included the Reader, sign in there with the email from your order.'}
             </p>
+            {story && <p className="mt-3 text-sm leading-relaxed text-slate-700"><strong className="font-semibold">This week’s story:</strong> Lesson {story.lesson}, “{story.title}”</p>}
             <a href={`${READER_URL}/dashboard`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-lg bg-brand px-5 font-semibold text-white hover:bg-brand-ink">
               {reader === 'included' ? 'Continue Reading' : 'Open the Reader'} <ExternalLink aria-hidden className="size-4" /><span className="sr-only">(opens in a new tab)</span>
             </a>

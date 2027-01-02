@@ -7,12 +7,14 @@ import CoordinatorDashboard from './_components/CoordinatorDashboard'
 import InstructorDashboard from './_components/InstructorDashboard'
 import LearnerDashboard from './_components/LearnerDashboard'
 import LearningPackageCard from './_components/LearningPackageCard'
-import { formatAccessEnd, learningPackageEnabled, SPOKEN_ARABIC_COURSE_ID } from '@/lib/learning-package'
+import { formatAccessEnd, learningPackageEnabled, ROADMAP, SPOKEN_ARABIC_COURSE_ID } from '@/lib/learning-package'
 import { getLearnerModuleStatusMap } from '@/lib/learner-module-status'
 import { groupModulesBySection } from '@/lib/course-modules'
 import { lessonLabel } from '@/lib/programme'
 import { loadReaderInclusion } from '@/lib/reader-entitlement'
 import { createAdminClient } from '@/utils/supabase/admin'
+import { buildCourseRoadmap } from '@/lib/learner-roadmap'
+import CoursePath from './_components/CoursePath'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -84,11 +86,15 @@ export default async function DashboardPage() {
   if (!enrolment) return <LearnerDashboard name={name} summary={summary} />
 
   // The week is the module's position. The stored week_index is 1 for lessons in later modules too.
-  const lessons = groupModulesBySection(modules ?? [], sections ?? []).flatMap((s, i) => s.mods.map((m) => ({ ...m, week: i + 1 })))
+  const groups = groupModulesBySection(modules ?? [], sections ?? [])
+  const lessons = groups.flatMap((s, i) => s.mods.map((m) => ({ ...m, week: i + 1 })))
   const status = await getLearnerModuleStatusMap(supabase, SPOKEN_ARABIC_COURSE_ID, user.id, lessons)
   const now = new Date()
   // Work waiting for a teacher's mark is done as far as the learner is concerned.
   const nextLesson = lessons.find((m) => !status[m.id]?.complete && !status[m.id]?.in_grading && !(m.available_from && new Date(m.available_from) > now))
+  const roadmap = buildCourseRoadmap(groups, status, now)
+  // The status lookup answers "nothing done" when it fails. Never show that, or send the learner back to lesson one.
+  const statusKnown = !(roadmap.done === 0 && owned.completed_modules > 0)
   const courseHref = `/courses/${SPOKEN_ARABIC_COURSE_ID}`
   return (
     <LearnerDashboard
@@ -101,14 +107,21 @@ export default async function DashboardPage() {
           completed={owned.completed_modules}
           total={owned.total_modules}
           allDone={lessons.length > 0 && lessons.every((m) => status[m.id]?.complete)}
-          next={nextLesson ? {
+          next={statusKnown && nextLesson ? {
             href: `${courseHref}/modules/${nextLesson.id}`,
             label: `Week ${nextLesson.week}: ${lessonLabel(nextLesson.type, nextLesson.title)}`,
           } : null}
           accessEnds={formatAccessEnd(enrolment.access_expires_at)}
           reader={reader}
+          statusKnown={statusKnown}
+          tallies={statusKnown ? [['Videos', roadmap.videos], ['Quizzes', roadmap.quizzes], ['Assignments', roadmap.assignments]] : []}
+          inGrading={statusKnown ? roadmap.inGrading : 0}
+          story={statusKnown && nextLesson ? ROADMAP[nextLesson.week - 1]?.story ?? null : null}
         />
       }
+      path={statusKnown && roadmap.stages.length === ROADMAP.length
+        ? <CoursePath courseId={SPOKEN_ARABIC_COURSE_ID} stages={roadmap.stages} unit="Week" topicFor={(s) => ROADMAP[s.number - 1].topic} />
+        : undefined}
     />
   )
 }

@@ -56,16 +56,16 @@ export default function NextLessonButton({
         {canGoNext ? (
           <Link
             href={`/courses/${courseId}/modules/${nextModule.id}`}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 sm:px-5 sm:py-2.5"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 sm:w-auto text-sm font-semibold text-white transition hover:bg-blue-700"
           >
-            Next lesson
-            <ArrowRight className="h-4 w-4" />
+            <span className="truncate">Next: {nextModule.title}</span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
           </Link>
         ) : (
           <button
             type="button"
             disabled
-            className="inline-flex cursor-not-allowed items-center gap-2 rounded-lg bg-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 sm:px-5 sm:py-2.5"
+            className="inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-slate-200 px-5 py-2.5 sm:w-auto text-sm font-semibold text-slate-600"
             title={nextDisabledReason}
           >
             Next lesson
